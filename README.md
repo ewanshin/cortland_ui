@@ -69,6 +69,9 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 
 Apple platforms use the system font. Other platforms use Pretendard (SIL OFL 1.1), bundled in `fonts/`.
 
+`CortlandThemeData.light` and `.dark` take a `fontFamily` and a `fontFamilyFallback`. The fallback is mainly for
+widget tests that save pictures: `flutter test` doesn't look for missing characters in the system's fonts.
+
 ## License
 
 [MIT](LICENSE). The bundled Pretendard font is under the [SIL Open Font License 1.1](fonts/OFL.txt).

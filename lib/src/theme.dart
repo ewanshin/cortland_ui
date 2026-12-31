@@ -75,11 +75,18 @@ class CortlandThemeData {
     required this.hover,
     required this.selection,
     required this.metrics,
+    this.fontFamily,
+    this.fontFamilyFallback,
   });
 
   static const defaultAccent = Color(0xFF007AFF);
 
-  factory CortlandThemeData.light({Color accent = defaultAccent, CortlandMetrics? metrics}) => CortlandThemeData(
+  factory CortlandThemeData.light({
+    Color accent = defaultAccent,
+    CortlandMetrics? metrics,
+    String? fontFamily,
+    List<String>? fontFamilyFallback,
+  }) => CortlandThemeData(
     brightness: Brightness.light,
     accent: accent,
     onAccent: _readableOn(accent),
@@ -98,29 +105,37 @@ class CortlandThemeData {
     hover: const Color(0x0D000000),
     selection: const Color(0x17000000),
     metrics: metrics ?? CortlandMetrics.platform,
+    fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
   );
 
-  factory CortlandThemeData.dark({Color accent = const Color(0xFF0A84FF), CortlandMetrics? metrics}) =>
-      CortlandThemeData(
-        brightness: Brightness.dark,
-        accent: accent,
-        onAccent: _readableOn(accent),
-        danger: const Color(0xFFFF6961),
-        window: const Color(0xFF1E1E20),
-        sidebar: const Color(0xFF29292C),
-        content: const Color(0xFF2A2A2D),
-        control: const Color(0xFF47474B),
-        controlPressed: const Color(0xFF5A5A5F),
-        controlBorder: const Color(0x24FFFFFF),
-        menu: const Color(0xFF323236),
-        switchOff: const Color(0xFF56565B),
-        text: const Color(0xFFF5F5F7),
-        secondaryText: const Color(0xFFA9A9B0),
-        separator: const Color(0x1FFFFFFF),
-        hover: const Color(0x12FFFFFF),
-        selection: const Color(0x21FFFFFF),
-        metrics: metrics ?? CortlandMetrics.platform,
-      );
+  factory CortlandThemeData.dark({
+    Color accent = const Color(0xFF0A84FF),
+    CortlandMetrics? metrics,
+    String? fontFamily,
+    List<String>? fontFamilyFallback,
+  }) => CortlandThemeData(
+    brightness: Brightness.dark,
+    accent: accent,
+    onAccent: _readableOn(accent),
+    danger: const Color(0xFFFF6961),
+    window: const Color(0xFF1E1E20),
+    sidebar: const Color(0xFF29292C),
+    content: const Color(0xFF2A2A2D),
+    control: const Color(0xFF47474B),
+    controlPressed: const Color(0xFF5A5A5F),
+    controlBorder: const Color(0x24FFFFFF),
+    menu: const Color(0xFF323236),
+    switchOff: const Color(0xFF56565B),
+    text: const Color(0xFFF5F5F7),
+    secondaryText: const Color(0xFFA9A9B0),
+    separator: const Color(0x1FFFFFFF),
+    hover: const Color(0x12FFFFFF),
+    selection: const Color(0x21FFFFFF),
+    metrics: metrics ?? CortlandMetrics.platform,
+    fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
+  );
 
   final Brightness brightness;
   final Color accent;
@@ -141,6 +156,15 @@ class CortlandThemeData {
   final Color selection;
   final CortlandMetrics metrics;
 
+  /// Defaults to the system font on Apple platforms, and to the bundled Pretendard elsewhere.
+  final String? fontFamily;
+
+  /// Fonts for characters that [fontFamily] lacks.
+  ///
+  /// Apps rarely need it, as the platform finds a font by itself. Widget tests don't, so they need it to draw
+  /// such characters.
+  final List<String>? fontFamilyFallback;
+
   /// Prefers white text, and uses dark text only on light accents such as yellow.
   static Color _readableOn(Color color) =>
       color.computeLuminance() > 0.45 ? const Color(0xFF1D1D1F) : const Color(0xFFFFFFFF);
@@ -150,12 +174,12 @@ class CortlandThemeData {
   TextStyle get title => _style(metrics.fontSize + 9, text).copyWith(fontWeight: FontWeight.w700);
   TextStyle get heading => body.copyWith(fontWeight: FontWeight.w600);
 
-  /// The system font on Apple platforms, the bundled Pretendard elsewhere.
-  static TextStyle _style(double size, Color color) {
+  TextStyle _style(double size, Color color) {
     final apple = defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
     return TextStyle(
       inherit: false,
-      fontFamily: apple ? '.AppleSystemUIFont' : 'packages/cortland_ui/Pretendard',
+      fontFamily: fontFamily ?? (apple ? '.AppleSystemUIFont' : 'packages/cortland_ui/Pretendard'),
+      fontFamilyFallback: fontFamilyFallback,
       fontSize: size,
       height: 1.3,
       fontWeight: FontWeight.w400,

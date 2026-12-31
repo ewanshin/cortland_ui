@@ -68,6 +68,9 @@ CortlandComboBox<int>(
 
 애플 기기에서는 시스템 글꼴을, 나머지에서는 `fonts/`의 Pretendard(SIL OFL 1.1)를 쓴다.
 
+`CortlandThemeData.light`와 `.dark`에 `fontFamily`와 `fontFamilyFallback`을 줄 수 있다. 대체 글꼴은 주로 화면을
+그림으로 남기는 위젯 테스트에 쓴다. `flutter test`는 없는 글자를 시스템 글꼴에서 찾지 않기 때문이다.
+
 ## 라이선스
 
 [MIT](LICENSE). 함께 들어 있는 Pretendard 글꼴은 [SIL Open Font License 1.1](fonts/OFL.txt)을 따른다.
