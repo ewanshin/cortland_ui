@@ -12,6 +12,8 @@ class CortlandPage extends StatelessWidget {
     this.drawer,
     this.drawerOpen = false,
     this.onDrawerClosed,
+    this.onDrawerOpened,
+    this.drawerCloseLabel,
     required this.child,
   });
 
@@ -24,6 +26,12 @@ class CortlandPage extends StatelessWidget {
 
   /// The user wants to close the drawer. Set [drawerOpen] to false then.
   final VoidCallback? onDrawerClosed;
+
+  /// The user swipes in from the left edge. Null turns that off.
+  final VoidCallback? onDrawerOpened;
+
+  /// What screen readers call the area beside the open drawer, which closes it.
+  final String? drawerCloseLabel;
   final Widget child;
 
   @override
@@ -56,17 +64,56 @@ class CortlandPage extends StatelessWidget {
           excluding: drawerOpen,
           child: ExcludeFocus(excluding: drawerOpen, child: page),
         ),
-        _Drawer(open: drawerOpen, onClosed: onDrawerClosed ?? () {}, child: drawer!),
+        if (!drawerOpen && onDrawerOpened != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: MediaQuery.paddingOf(context).left + 20,
+              height: double.infinity,
+              child: _Swipe(direction: 1, onSwipe: onDrawerOpened!),
+            ),
+          ),
+        _Drawer(open: drawerOpen, onClosed: onDrawerClosed ?? () {}, closeLabel: drawerCloseLabel, child: drawer!),
       ],
     );
   }
 }
 
+/// Reports a drag to the left (-1) or to the right (1).
+class _Swipe extends StatefulWidget {
+  const _Swipe({required this.direction, required this.onSwipe, this.child});
+
+  final int direction;
+  final VoidCallback onSwipe;
+  final Widget? child;
+
+  @override
+  State<_Swipe> createState() => _SwipeState();
+}
+
+class _SwipeState extends State<_Swipe> {
+  double _way = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    excludeFromSemantics: true,
+    onHorizontalDragStart: (_) => _way = 0,
+    onHorizontalDragUpdate: (details) => _way += details.primaryDelta! * widget.direction,
+    onHorizontalDragEnd: (details) {
+      // Far enough, or a quick move that did not turn back.
+      if (_way > 60 || (_way > 0 && details.primaryVelocity! * widget.direction > 300)) widget.onSwipe();
+    },
+    child: widget.child,
+  );
+}
+
 class _Drawer extends StatefulWidget {
-  const _Drawer({required this.open, required this.onClosed, required this.child});
+  const _Drawer({required this.open, required this.onClosed, this.closeLabel, required this.child});
 
   final bool open;
   final VoidCallback onClosed;
+  final String? closeLabel;
   final Widget child;
 
   @override
@@ -98,21 +145,25 @@ class _DrawerState extends State<_Drawer> with SingleTickerProviderStateMixin {
     animation: _controller,
     builder: (context, _) {
       if (_controller.isDismissed) return const SizedBox.shrink();
-      return GestureDetector(
-        excludeFromSemantics: true,
-        onHorizontalDragEnd: (details) {
-          if ((details.primaryVelocity ?? 0) < 0 || details.localPosition.dx < 150) widget.onClosed();
-        },
+      return _Swipe(
+        direction: -1,
+        onSwipe: widget.onClosed,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: widget.onClosed,
-              child: FadeTransition(
-                opacity: _curve,
-                child: const ColoredBox(color: Color(0x4D000000)),
+            Semantics(
+              container: widget.closeLabel != null,
+              button: widget.closeLabel != null,
+              label: widget.closeLabel,
+              onTap: widget.closeLabel == null ? null : widget.onClosed,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.onClosed,
+                child: FadeTransition(
+                  opacity: _curve,
+                  child: const ColoredBox(color: Color(0x4D000000)),
+                ),
               ),
             ),
             Align(

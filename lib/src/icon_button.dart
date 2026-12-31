@@ -23,13 +23,10 @@ class CortlandIconButton extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) => CortlandTooltip(
-    message: tooltip,
-    child: CortlandButton.plain(
-      onPressed: onPressed,
-      small: small,
-      focusNode: focusNode,
-      child: Semantics(label: tooltip, child: icon),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: CortlandTooltip(
+      message: tooltip,
+      child: CortlandButton.plain(onPressed: onPressed, small: small, focusNode: focusNode, child: icon),
     ),
   );
 }

@@ -57,7 +57,7 @@ void main() {
         ),
       );
       expect(tester.getSemantics(find.byType(EditableText)), isSemantics(label: 'Password', isTextField: true));
-      expect(tester.getSemantics(find.byType(CortlandButton)), isSemantics(label: 'Show', isButton: true));
+      expect(tester.getSemantics(find.byType(CortlandButton)), isSemantics(label: '', tooltip: 'Show', isButton: true));
       semantics.dispose();
     });
 
@@ -79,6 +79,31 @@ void main() {
         lessThan(40),
       );
     });
+
+    testWidgets('a click on a button inside keeps the focus on a computer', (tester) async {
+      var clicks = 0;
+      await tester.pumpWidget(
+        app(
+          SizedBox(
+            width: 200,
+            child: CortlandTextField(
+              autofocus: true,
+              suffix: CortlandIconButton(
+                small: true,
+                icon: const Icon(CupertinoIcons.eye),
+                tooltip: 'Show',
+                onPressed: () => clicks++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byType(CortlandIconButton), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      expect(clicks, 1);
+      expect(editable(tester).focusNode.hasFocus, isTrue);
+    }, variant: const TargetPlatformVariant({TargetPlatform.windows, TargetPlatform.macOS}));
 
     testWidgets('a tap on the label starts editing', (tester) async {
       await tester.pumpWidget(app(const SizedBox(width: 200, child: CortlandTextField(label: 'Name'))));
@@ -111,7 +136,7 @@ void main() {
     await tester.pumpWidget(
       app(CortlandIconButton(icon: const Icon(CupertinoIcons.add), tooltip: 'Add', onPressed: () => count++)),
     );
-    expect(tester.getSemantics(find.byType(CortlandButton)), isSemantics(label: 'Add', isButton: true));
+    expect(tester.getSemantics(find.byType(CortlandButton)), isSemantics(label: '', tooltip: 'Add', isButton: true));
     await tester.tap(find.byTooltip('Add'));
     expect(count, 1);
     semantics.dispose();
@@ -250,6 +275,37 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a dialog tells its name, and its content stays visible with little room', (tester) async {
+    final semantics = tester.ensureSemantics();
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568)
+      ..viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(const Text('Page'), textScale: 3));
+    showCortlandSheet<void>(
+      context: tester.element(find.text('Page')),
+      builder: (context) => CortlandSheet(
+        title: const Text('New'),
+        actions: [
+          CortlandButton(onPressed: () {}, child: const Text('Start another way')),
+          CortlandButton.primary(onPressed: () {}, child: const Text('Create')),
+        ],
+        child: const CortlandTextField(label: 'Password'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSemantics(find.text('New')), isSemantics(label: 'New', namesRoute: true, isHeader: true));
+    await tester.ensureVisible(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditableText).hitTestable(), findsOneWidget);
+    await tester.ensureVisible(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create').hitTestable(), findsOneWidget);
+    semantics.dispose();
+  });
+
   group('messages', () {
     testWidgets('go away, and a new one replaces the last', (tester) async {
       await tester.pumpWidget(app(const Text('Page')));
@@ -284,6 +340,20 @@ void main() {
       );
       await tester.tapAt(tester.getCenter(find.text('Saved')));
       expect(taps, 1);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('fit a narrow window with large text', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(const Text('Page'), textScale: 3));
+      CortlandMessages.of(tester.element(find.text('Page')))
+          .show('Moved to the recycle bin', actionLabel: 'Undo that now', onAction: () {});
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.text('Moved to the recycle bin')).width, greaterThan(150));
       await tester.pump(const Duration(seconds: 3));
     });
 

@@ -69,4 +69,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Folders'), findsNothing);
   });
+
+  testWidgets('drawer opens by a swipe from the edge, and stays after a slip', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var isOpen = false;
+    await tester.pumpWidget(
+      CortlandTheme(
+        data: CortlandThemeData.light(metrics: CortlandMetrics.touch),
+        child: CupertinoApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => CortlandPage(
+              drawer: const Text('Folders'),
+              drawerOpen: isOpen,
+              drawerCloseLabel: 'Close',
+              onDrawerOpened: () => setState(() => isOpen = true),
+              onDrawerClosed: () => setState(() => isOpen = false),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.dragFrom(const Offset(5, 300), const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(isOpen, isTrue);
+    await tester.dragFrom(const Offset(60, 300), const Offset(25, 0));
+    await tester.pumpAndSettle();
+    expect(isOpen, isTrue);
+    expect(find.bySemanticsLabel('Close'), findsOneWidget);
+    tester.semantics.tap(find.semantics.byLabel('Close'));
+    await tester.pumpAndSettle();
+    expect(isOpen, isFalse);
+    semantics.dispose();
+  });
 }

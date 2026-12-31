@@ -100,55 +100,58 @@ class _CortlandTextFieldState extends State<CortlandTextField> {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: metrics.controlHeight),
             // The prefix and suffix stay outside of the inner field, so that screen readers find their buttons.
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.brightness == Brightness.light ? theme.content : theme.window,
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(color: hasError ? theme.danger : theme.controlBorder),
-              ),
-              child: Row(
-                children: [
-                  ?widget.prefix,
-                  Expanded(
-                    child: MergeSemantics(
-                      child: Semantics(
-                        label: widget.label,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: metrics.controlHeight),
-                          child: CupertinoTextField(
-                            controller: widget.controller,
-                            focusNode: _node,
-                            placeholder: widget.placeholder,
-                            placeholderStyle: theme.body.copyWith(color: theme.secondaryText),
-                            style: theme.body,
-                            onChanged: widget.onChanged,
-                            onSubmitted: widget.onSubmitted,
-                            obscureText: widget.obscureText,
-                            autocorrect: corrects,
-                            enableSuggestions: corrects,
-                            minLines: widget.minLines,
-                            maxLines: widget.maxLines,
-                            contextMenuBuilder: widget.contextMenuBuilder ?? _platformMenu,
-                            enabled: widget.enabled,
-                            autofocus: widget.autofocus,
-                            keyboardType: widget.keyboardType,
-                            textInputAction: widget.textInputAction,
-                            autofillHints: widget.autofillHints,
-                            keyboardAppearance: theme.brightness,
-                            cursorColor: theme.accent,
-                            cursorWidth: 1.5,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: (metrics.controlHeight - metrics.fontSize * 1.3) / 2,
+            // A click on them must not take the focus.
+            child: TextFieldTapRegion(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.brightness == Brightness.light ? theme.content : theme.window,
+                  borderRadius: BorderRadius.circular(radius),
+                  border: Border.all(color: hasError ? theme.danger : theme.controlBorder),
+                ),
+                child: Row(
+                  children: [
+                    ?widget.prefix,
+                    Expanded(
+                      child: MergeSemantics(
+                        child: Semantics(
+                          label: widget.label,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: metrics.controlHeight),
+                            child: CupertinoTextField(
+                              controller: widget.controller,
+                              focusNode: _node,
+                              placeholder: widget.placeholder,
+                              placeholderStyle: theme.body.copyWith(color: theme.secondaryText),
+                              style: theme.body,
+                              onChanged: widget.onChanged,
+                              onSubmitted: widget.onSubmitted,
+                              obscureText: widget.obscureText,
+                              autocorrect: corrects,
+                              enableSuggestions: corrects,
+                              minLines: widget.minLines,
+                              maxLines: widget.maxLines,
+                              contextMenuBuilder: widget.contextMenuBuilder ?? _platformMenu,
+                              enabled: widget.enabled,
+                              autofocus: widget.autofocus,
+                              keyboardType: widget.keyboardType,
+                              textInputAction: widget.textInputAction,
+                              autofillHints: widget.autofillHints,
+                              keyboardAppearance: theme.brightness,
+                              cursorColor: theme.accent,
+                              cursorWidth: 1.5,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: (metrics.controlHeight - metrics.fontSize * 1.3) / 2,
+                              ),
+                              decoration: const BoxDecoration(),
                             ),
-                            decoration: const BoxDecoration(),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  ?widget.suffix,
-                ],
+                    ?widget.suffix,
+                  ],
+                ),
               ),
             ),
           ),

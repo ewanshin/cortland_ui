@@ -129,14 +129,14 @@ class _MessageBox extends StatelessWidget {
             color: theme.menu,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 4,
                 children: [
-                  Flexible(child: Semantics(liveRegion: true, child: Text(message.text))),
-                  if (message.actionLabel case final label?) ...[
-                    const SizedBox(width: 12),
-                    CortlandButton(onPressed: onAction, child: Text(label)),
-                  ],
+                  Semantics(liveRegion: true, child: Text(message.text)),
+                  if (message.actionLabel case final label?) CortlandButton(onPressed: onAction, child: Text(label)),
                 ],
               ),
             ),

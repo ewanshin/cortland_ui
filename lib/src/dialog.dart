@@ -91,7 +91,6 @@ class CortlandDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = CortlandTheme.of(context);
     return _Panel(
       width: width,
       actions: actions,
@@ -99,7 +98,7 @@ class CortlandDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DefaultTextStyle(style: theme.heading, child: title),
+          _Title(title),
           if (content != null) ...[const SizedBox(height: 6), content!],
         ],
       ),
@@ -122,6 +121,20 @@ class CortlandSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Panel(title: title, width: width, actions: actions, child: child);
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    namesRoute: true,
+    header: true,
+    child: DefaultTextStyle(style: CortlandTheme.of(context).heading, child: child),
+  );
 }
 
 class _Panel extends StatelessWidget {
@@ -149,38 +162,40 @@ class _Panel extends StatelessWidget {
         child: ClipRRect(
           borderRadius: radius,
           child: CortlandSurface(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The title scrolls too: a phone with its keyboard open has little room. Half of the space stays.
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: [
-                          if (title != null)
-                            Semantics(
-                              header: true,
-                              child: DefaultTextStyle(style: theme.heading, child: title!),
-                            ),
-                          child,
-                        ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final line = MediaQuery.textScalerOf(context).scale(theme.metrics.fontSize) * 1.3;
+                // With large text and an open keyboard the buttons alone could fill the window.
+                final isTight = constraints.maxHeight < line * 7;
+                final buttons = Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: actions);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // The title scrolls too: a phone with its keyboard open has little room. Half of the space stays.
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 16,
+                            children: [
+                              if (title != null) _Title(title!),
+                              child,
+                              if (isTight && actions.isNotEmpty) buttons,
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                if (actions.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                    child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: actions),
-                  ),
-              ],
+                    if (!isTight && actions.isNotEmpty)
+                      Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), child: buttons),
+                  ],
+                );
+              },
             ),
           ),
         ),
