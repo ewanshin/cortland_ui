@@ -255,7 +255,7 @@ class _CatalogPageState extends State<CatalogPage> {
             width: 360,
             child: CortlandTabBar(
               items: const [
-                CortlandTabItem(icon: Icon(CupertinoIcons.tray), label: 'Inbox', badge: '3'),
+                CortlandTabItem(icon: Icon(CupertinoIcons.tray), label: 'Inbox', badge: Text('3')),
                 CortlandTabItem(icon: Icon(CupertinoIcons.paperplane), label: 'Sent'),
                 CortlandTabItem(icon: Icon(CupertinoIcons.gear), label: 'Settings'),
               ],
@@ -265,7 +265,7 @@ class _CatalogPageState extends State<CatalogPage> {
           ),
         ]),
         _group('Feedback', [
-          const CortlandBadge(label: '7'),
+          const CortlandBadge(label: Text('7')),
           const CortlandActivityIndicator(semanticLabel: 'Loading'),
           CortlandButton(
             onPressed: () => showCortlandToast(

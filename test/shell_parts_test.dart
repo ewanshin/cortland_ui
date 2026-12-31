@@ -11,7 +11,7 @@ Widget app(Widget child, {bool dark = false, CortlandMetrics metrics = CortlandM
 
 const _tabs = [
   CortlandTabItem(icon: Icon(CupertinoIcons.creditcard), label: 'Accounts', key: Key('tab_0')),
-  CortlandTabItem(icon: Icon(CupertinoIcons.repeat), label: 'Scheduled', badge: '2'),
+  CortlandTabItem(icon: Icon(CupertinoIcons.repeat), label: 'Scheduled', badge: Text('2')),
   CortlandTabItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Reports'),
 ];
 
@@ -107,7 +107,7 @@ void main() {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CortlandBadge(label: '12'),
+                CortlandBadge(label: Text('12')),
                 CortlandActivityIndicator(semanticLabel: 'Loading'),
               ],
             ),

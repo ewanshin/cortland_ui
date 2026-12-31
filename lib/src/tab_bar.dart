@@ -14,8 +14,8 @@ class CortlandTabItem {
   final Widget? selectedIcon;
   final String label;
 
-  /// A short count on the icon, such as '3'. Hidden when null.
-  final String? badge;
+  /// A short count on the icon, usually a [Text] such as '3'. Hidden when null.
+  final Widget? badge;
 
   /// Given to the tab's button, for tests.
   final Key? key;
