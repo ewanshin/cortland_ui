@@ -19,6 +19,7 @@ class CortlandMenuItem<T> extends CortlandMenuEntry<T> {
     this.enabled = true,
     this.destructive = false,
     this.checked = false,
+    this.key,
   });
 
   /// What [showCortlandMenu] completes with.
@@ -32,6 +33,9 @@ class CortlandMenuItem<T> extends CortlandMenuEntry<T> {
 
   /// Shows a check mark, for the current choice among several items.
   final bool checked;
+
+  /// Given to the item's row, for tests.
+  final Key? key;
 }
 
 class CortlandMenuDivider extends CortlandMenuEntry<Never> {
@@ -217,6 +221,7 @@ class _MenuState<T> extends State<_Menu<T>> {
         ? theme.danger
         : theme.text;
     return MergeSemantics(
+      key: item.key,
       child: Semantics(
         button: true,
         enabled: item.enabled,

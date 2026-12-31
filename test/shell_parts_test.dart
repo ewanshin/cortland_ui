@@ -197,7 +197,7 @@ void main() {
   group('menu button and context menu', () {
     const items = <CortlandMenuEntry<String>>[
       CortlandMenuItem(value: 'a', label: 'Newest first', checked: true),
-      CortlandMenuItem(value: 'b', label: 'Oldest first'),
+      CortlandMenuItem(value: 'b', label: 'Oldest first', key: Key('oldest')),
       CortlandMenuDivider(),
       CortlandMenuItem(value: 'd', label: 'Delete', destructive: true),
     ];
@@ -220,7 +220,7 @@ void main() {
       await tester.tap(find.byType(CortlandMenuButton<String>));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.text('Newest first')).dy, greaterThan(button.bottom));
-      await tester.tap(find.text('Oldest first'));
+      await tester.tap(find.byKey(const Key('oldest')));
       await tester.pumpAndSettle();
       expect(picks, ['b']);
     });
