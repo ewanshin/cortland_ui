@@ -5,6 +5,8 @@
 맥 느낌의 Flutter 부품 모음. 문법은 Flutter를 그대로 따르고, 모양과 동작만 맥처럼 만든다.
 Windows, macOS, iOS, Android에서 같은 모양으로 나온다.
 
+> **초기 버전(0.1).** 버전이 바뀔 때 이름과 동작이 달라질 수 있다. 지금까지는 Windows에서만 실행해 봤다.
+
 ## 견본 앱 실행
 
 ```
@@ -59,6 +61,10 @@ CortlandComboBox<int>(
 ## 글꼴
 
 애플 기기에서는 시스템 글꼴을, 나머지에서는 `fonts/`의 Pretendard(SIL OFL 1.1)를 쓴다.
+
+## 라이선스
+
+[MIT](LICENSE). 함께 들어 있는 Pretendard 글꼴은 [SIL Open Font License 1.1](fonts/OFL.txt)을 따른다.
 
 ## 테스트
 

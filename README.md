@@ -5,6 +5,8 @@ English | [한국어](README.ko.md)
 Flutter widgets with a Mac-like look. They are used like any other Flutter widget, and look the same on
 Windows, macOS, iOS and Android.
 
+> **Early version (0.1).** Names and behavior may still change between versions. It has been run on Windows only so far.
+
 ## Run the sample
 
 ```
@@ -60,6 +62,10 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 ## Font
 
 Apple platforms use the system font. Other platforms use Pretendard (SIL OFL 1.1), bundled in `fonts/`.
+
+## License
+
+[MIT](LICENSE). The bundled Pretendard font is under the [SIL Open Font License 1.1](fonts/OFL.txt).
 
 ## Tests
 
