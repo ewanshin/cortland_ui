@@ -9,6 +9,9 @@ import 'theme.dart';
 /// A new message replaces the one on screen. With [actionLabel] and [onAction] it carries one button, such as
 /// 'Undo'. [messageKey] goes to the message's text, so that tests can find it. Returns a function that hides the
 /// message early.
+///
+/// Under a [CortlandToastHost] the message stays above pages that open or close after it. Without one it goes into
+/// the window's overlay, where a page that opens later covers it.
 VoidCallback showCortlandToast(
   BuildContext context, {
   required String message,
@@ -17,6 +20,17 @@ VoidCallback showCortlandToast(
   VoidCallback? onAction,
   Duration duration = const Duration(seconds: 4),
 }) {
+  final host = CortlandToastHost.maybeOf(context);
+  if (host != null) {
+    return host.show(
+      context,
+      message: message,
+      messageKey: messageKey,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: duration,
+    );
+  }
   final overlay = Overlay.of(context, rootOverlay: true);
   _current?.remove();
   late final OverlayEntry entry;
@@ -43,8 +57,77 @@ VoidCallback showCortlandToast(
 
 OverlayEntry? _current;
 
+/// Keeps toasts above the app's pages, so that a page that opens or closes doesn't cover or remove them.
+///
+/// Put it above the [Navigator], for example in the app's `builder`. [CortlandToastHost.of] gives its state, which
+/// shows and hides toasts like [showCortlandToast]; get it before an `await` to show a toast after the page that
+/// asked for it has closed.
+class CortlandToastHost extends StatefulWidget {
+  const CortlandToastHost({super.key, required this.child});
+
+  final Widget child;
+
+  static CortlandToastHostState? maybeOf(BuildContext context) =>
+      context.findAncestorStateOfType<CortlandToastHostState>();
+
+  static CortlandToastHostState of(BuildContext context) {
+    final host = maybeOf(context);
+    assert(host != null, 'No CortlandToastHost above this context.');
+    return host!;
+  }
+
+  @override
+  State<CortlandToastHost> createState() => CortlandToastHostState();
+}
+
+class CortlandToastHostState extends State<CortlandToastHost> {
+  _Toast? _toast;
+  var _serial = 0;
+
+  /// Shows a message; see [showCortlandToast]. [context] gives the themes, and may be gone by the time it shows.
+  VoidCallback show(
+    BuildContext context, {
+    required String message,
+    Key? messageKey,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration duration = const Duration(seconds: 4),
+  }) {
+    final serial = ++_serial;
+    void remove() {
+      if (mounted && _serial == serial && _toast != null) setState(() => _toast = null);
+    }
+
+    final themes = context.mounted
+        ? InheritedTheme.capture(from: context, to: this.context)
+        : InheritedTheme.capture(from: this.context, to: this.context);
+    setState(() {
+      _toast = _Toast(
+        key: ValueKey(serial),
+        themes: themes,
+        message: message,
+        messageKey: messageKey,
+        actionLabel: actionLabel,
+        onAction: onAction,
+        duration: duration,
+        onDone: remove,
+      );
+    });
+    return remove;
+  }
+
+  /// Hides the message on screen, if any.
+  void hide() {
+    if (_toast != null) setState(() => _toast = null);
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [widget.child, ?_toast]);
+}
+
 class _Toast extends StatefulWidget {
   const _Toast({
+    super.key,
     required this.themes,
     required this.message,
     required this.messageKey,

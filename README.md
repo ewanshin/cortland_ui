@@ -94,6 +94,7 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandMenuButton`, `CortlandContextMenu` | A button that opens a menu below itself; a menu on a right click or a press and hold. Items can show a check mark |
 | `showCortlandBottomSheet` | A panel that slides up from the bottom, as on a phone. Esc, a tap above it or a swipe down closes it |
 | `showCortlandToast` | A short message at the bottom that goes away by itself, with an optional button such as Undo |
+| `CortlandToastHost` | Put above the app's pages (for example in `builder`) so that toasts stay above pages that open or close; `CortlandToastHost.of(context)` shows and hides them |
 | `CortlandToolbar`, `CortlandBackButton` | The bar at the top of a page: back, title, subtitle and buttons |
 | `CortlandTabBar`, `CortlandTabItem` | Pages at the bottom of a phone screen, with optional badges |
 | `CortlandBadge`, `CortlandActivityIndicator` | A small red count; a spinning mark for loading |

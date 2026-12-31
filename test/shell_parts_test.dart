@@ -194,6 +194,35 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('with a host, a toast stays above a page that opens after it', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        CortlandTheme(
+          data: CortlandThemeData.light(),
+          child: CupertinoApp(
+            navigatorKey: nav,
+            builder: (context, child) => CortlandToastHost(child: child!),
+            home: const CortlandSurface(child: SizedBox.expand()),
+          ),
+        ),
+      );
+      showCortlandToast(nav.currentContext!, message: 'Saved');
+      await tester.pump();
+      nav.currentState!.push(
+        PageRouteBuilder<void>(pageBuilder: (_, _, _) => const CortlandSurface(child: SizedBox.expand())),
+      );
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 1),
+      );
+      expect(find.text('Saved'), findsOneWidget);
+      CortlandToastHost.of(nav.currentContext!).hide();
+      await tester.pump();
+      expect(find.text('Saved'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('leaves no timer when the window goes away', (tester) async {
       late BuildContext context;
       await tester.pumpWidget(

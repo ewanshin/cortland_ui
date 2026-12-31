@@ -50,6 +50,7 @@ class _SampleAppState extends State<SampleApp> {
         title: 'cortland_ui sample',
         debugShowCheckedModeBanner: false,
         theme: CupertinoThemeData(brightness: theme.brightness, primaryColor: theme.accent),
+        builder: (context, child) => CortlandToastHost(child: child!),
         home: CortlandSurface(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
