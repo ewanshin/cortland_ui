@@ -19,6 +19,40 @@ class _CatalogPageState extends State<CatalogPage> {
   String _mode = 'Normal';
   final _picked = {'Movie'};
   String _answer = '';
+  int? _file;
+  final _open = {'Videos'};
+
+  static const _tree = [
+    ('Videos', 'Movie.mp4', '1.2 GB'),
+    ('Videos', 'Trailer.mp4', '80 MB'),
+    ('Notes', 'Plan.txt', '4 KB'),
+  ];
+
+  /// The visible rows of the table: a folder, or a file with its size.
+  List<(String, String?, String)> get _lines => [
+    for (final folder in {for (final file in _tree) file.$1}) ...[
+      (folder, null, ''),
+      if (_open.contains(folder))
+        for (final file in _tree)
+          if (file.$1 == folder) file,
+    ],
+  ];
+
+  void _toggle(String folder) => setState(() => _open.remove(folder) || _open.add(folder));
+
+  Future<void> _menu(Offset position) async {
+    final picked = await showCortlandMenu<String>(
+      context: context,
+      position: position,
+      items: const [
+        CortlandMenuItem(value: 'Copied', label: 'Copy', icon: Icon(CupertinoIcons.doc_on_doc)),
+        CortlandMenuItem(value: 'Moved', label: 'Move', enabled: false),
+        CortlandMenuDivider(),
+        CortlandMenuItem(value: 'Deleted', label: 'Delete', destructive: true),
+      ],
+    );
+    if (mounted && picked != null) setState(() => _answer = picked);
+  }
 
   static const _files = ['Movie', 'Trailer', 'Interview'];
 
@@ -101,6 +135,40 @@ class _CatalogPageState extends State<CatalogPage> {
             onChanged: (value) => setState(() => _city = value),
           ),
           CortlandComboBox<int>(value: 1, items: const [1], itemLabel: (_) => 'Disabled', onChanged: null),
+        ]),
+        _group('Table (right click for a menu)', [
+          SizedBox(
+            width: 420,
+            height: 180,
+            child: CortlandTable(
+              semanticLabel: 'Files',
+              columns: const [
+                CortlandTableColumn(label: 'Name', width: 160, expands: true),
+                CortlandTableColumn(label: 'Size', width: 80, alignment: AlignmentDirectional.centerEnd),
+              ],
+              rowCount: _lines.length,
+              rowLabel: (row) => _lines[row].$2 ?? _lines[row].$1,
+              isOpen: (row) => _lines[row].$2 == null ? _open.contains(_lines[row].$1) : null,
+              depthOf: (row) => _lines[row].$2 == null ? 0 : 1,
+              selected: _file,
+              onSelected: (row) => setState(() => _file = row),
+              onPressed: (row) => _lines[row].$2 == null ? _toggle(_lines[row].$1) : null,
+              onToggle: (row) => _toggle(_lines[row].$1),
+              onMenu: (row, position) => _menu(position),
+              cellBuilder: (context, row, column) {
+                final (folder, file, size) = _lines[row];
+                if (column == 1) return Text(size, style: theme.small);
+                return Row(
+                  children: [
+                    if (file != null) const SizedBox(width: 16),
+                    CortlandDisclosure(open: file == null ? _open.contains(folder) : null),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text(file ?? folder)),
+                  ],
+                );
+              },
+            ),
+          ),
         ]),
         _group('Switches', [
           CortlandSwitch(semanticLabel: 'On example', value: _on, onChanged: (value) => setState(() => _on = value)),

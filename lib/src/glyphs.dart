@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-enum Glyph { upDown, check, minus, search, clear }
+enum Glyph { upDown, check, minus, search, clear, right }
 
 /// Small marks used inside the widgets, drawn without an icon font.
 class GlyphIcon extends StatelessWidget {
@@ -41,6 +41,8 @@ class _GlyphPainter extends CustomPainter {
       case Glyph.search:
         canvas.drawCircle(p(.42, .42), s * .3, stroke);
         canvas.drawLine(p(.65, .65), p(.9, .9), stroke);
+      case Glyph.right:
+        canvas.drawPath(Path()..addPolygon([p(.36, .2), p(.66, .5), p(.36, .8)], false), stroke);
       case Glyph.clear:
         canvas.drawLine(p(.22, .22), p(.78, .78), stroke);
         canvas.drawLine(p(.78, .22), p(.22, .78), stroke);

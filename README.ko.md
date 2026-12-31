@@ -79,6 +79,8 @@ CortlandComboBox<int>(
 | `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
 | `CortlandTextField`, `CortlandSearchField` | 한 줄 입력, 검색 |
 | `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
+| `CortlandTable`, `CortlandDisclosure` | 행이 많은 표. 트리로도 쓸 수 있음. 화살표, Page Up과 Down, Home, End, Enter |
+| `showCortlandMenu` | 오른쪽 클릭 같은 자리에 뜨는 메뉴. 화살표, Enter, Esc |
 | `CortlandSidebar`, `CortlandSidebarHeader`, `CortlandSidebarItem` | 왼쪽 메뉴 |
 | `CortlandTheme`, `CortlandThemeData`, `CortlandMetrics` | 색, 글꼴, 크기(`desktop`, `touch`) |
 

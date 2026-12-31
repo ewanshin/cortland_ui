@@ -80,6 +80,8 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
 | `CortlandTextField`, `CortlandSearchField` | Single-line input and search |
 | `CortlandListTile`, `CortlandListSection` | List rows, and rounded groups for settings pages |
+| `CortlandTable`, `CortlandDisclosure` | Many rows in columns, also as a tree. Arrow keys, Page Up and Down, Home, End, Enter |
+| `showCortlandMenu` | A menu at a place, such as for a right click. Arrow keys, Enter, Esc |
 | `CortlandSidebar`, `CortlandSidebarHeader`, `CortlandSidebarItem` | Navigation at the left |
 | `CortlandTheme`, `CortlandThemeData`, `CortlandMetrics` | Colors, text styles, sizes (`desktop`, `touch`) |
 
