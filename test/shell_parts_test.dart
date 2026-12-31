@@ -194,6 +194,49 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('without a host, the toast survives the page that asked for it closing', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        CortlandTheme(
+          data: CortlandThemeData.light(),
+          child: CupertinoApp(
+            navigatorKey: nav,
+            home: const CortlandSurface(child: SizedBox.expand()),
+          ),
+        ),
+      );
+      late BuildContext page;
+      nav.currentState!.push(
+        PageRouteBuilder<void>(
+          pageBuilder: (_, _, _) => Builder(
+            builder: (c) {
+              page = c;
+              return const CortlandSurface(child: SizedBox.expand());
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      showCortlandToast(page, message: 'Saved');
+      await tester.pump();
+      nav.currentState!.pop();
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 1),
+      );
+      // The navigator rebuilds its overlay when the next page opens.
+      nav.currentState!.push(PageRouteBuilder<void>(opaque: false, pageBuilder: (_, _, _) => const SizedBox.shrink()));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 1),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Saved'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('with a host, a toast stays above a page that opens after it', (tester) async {
       final nav = GlobalKey<NavigatorState>();
       await tester.pumpWidget(

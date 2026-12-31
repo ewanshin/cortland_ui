@@ -39,9 +39,11 @@ VoidCallback showCortlandToast(
     if (entry.mounted) entry.remove();
   }
 
+  // Taken now: the page that asked may close while the message is up.
+  final themes = InheritedTheme.capture(from: context, to: overlay.context);
   entry = OverlayEntry(
     builder: (_) => _Toast(
-      themes: InheritedTheme.capture(from: context, to: overlay.context),
+      themes: themes,
       message: message,
       messageKey: messageKey,
       actionLabel: actionLabel,
