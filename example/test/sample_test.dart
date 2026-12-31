@@ -20,6 +20,12 @@ Future<void> loadFonts() async {
   }
 }
 
+/// The bar of unknown progress never stops, so [WidgetTester.pumpAndSettle] can't be used.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
 Future<void> shoot(WidgetTester tester, String name) async {
   if (shots == null) return;
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('shot')));
@@ -38,7 +44,7 @@ void main() {
       testWidgets('${page.name} ${dark ? 'dark' : 'light'}', (tester) async {
         // Tests run as Android by default, so the font is Pretendard.
         tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(1000, 760);
+        tester.view.physicalSize = const Size(1000, 980);
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           RepaintBoundary(
@@ -46,22 +52,29 @@ void main() {
             child: SampleApp(key: UniqueKey(), page: page, dark: dark),
           ),
         );
-        await tester.pumpAndSettle();
+        await settle(tester);
         final name = '${page.name}_${dark ? 'dark' : 'light'}';
         await shoot(tester, name);
         if (page == SamplePage.catalog) {
           await tester.tap(find.byType(CortlandComboBox<int>).first);
-          await tester.pumpAndSettle();
+          await settle(tester);
           await shoot(tester, '${name}_combo');
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-          await tester.pumpAndSettle();
+          await settle(tester);
+          for (final button in ['Dialog…', 'Sheet…']) {
+            await tester.tap(find.text(button));
+            await settle(tester);
+            await shoot(tester, '${name}_${button.substring(0, 5).toLowerCase()}');
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            await settle(tester);
+          }
         }
         // Nothing overflows with touch sizes in a small window.
         await tester.tap(find.byType(CortlandSwitch).first);
-        await tester.pumpAndSettle();
+        await settle(tester);
         await shoot(tester, '${name}_touch');
         tester.view.physicalSize = const Size(760, 560);
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(tester.takeException(), isNull);
       });
     }

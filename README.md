@@ -54,6 +54,12 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandButton` | Standard, `.primary`, `.destructive` and `.plain` |
 | `CortlandComboBox` | Opens with the current item over the button. Arrow keys, Home, End, Enter, Esc, type-to-find |
 | `CortlandSwitch` | On/off |
+| `CortlandCheckbox` | On, off and mixed, with an optional label |
+| `CortlandSegmentedControl` | Picks one of a few visible choices. Left and right arrow keys |
+| `CortlandProgressBar` | Known or unknown progress |
+| `CortlandTooltip` | Help text on hover, or on a long press |
+| `showCortlandDialog`, `CortlandDialog` | A short question with buttons. Esc cancels |
+| `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
 | `CortlandTextField`, `CortlandSearchField` | Single-line input and search |
 | `CortlandListTile`, `CortlandListSection` | List rows, and rounded groups for settings pages |
 | `CortlandSidebar`, `CortlandSidebarHeader`, `CortlandSidebarItem` | Navigation at the left |

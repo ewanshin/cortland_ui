@@ -53,6 +53,12 @@ CortlandComboBox<int>(
 | `CortlandButton` | 보통, `.primary`, `.destructive`, `.plain` |
 | `CortlandComboBox` | 고른 항목이 버튼 자리에 겹쳐 열림. 화살표, Home, End, Enter, Esc, 글자로 찾기 |
 | `CortlandSwitch` | 켜고 끄기 |
+| `CortlandCheckbox` | 켜짐, 꺼짐, 일부만 선택됨. 글자를 함께 붙일 수 있음 |
+| `CortlandSegmentedControl` | 모두 보이는 몇 가지 중 하나 고르기. 좌우 화살표 |
+| `CortlandProgressBar` | 진행률을 알 때와 모를 때 |
+| `CortlandTooltip` | 마우스를 올리거나 길게 누르면 뜨는 도움말 |
+| `showCortlandDialog`, `CortlandDialog` | 짧은 질문과 버튼. Esc로 취소 |
+| `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
 | `CortlandTextField`, `CortlandSearchField` | 한 줄 입력, 검색 |
 | `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
 | `CortlandSidebar`, `CortlandSidebarHeader`, `CortlandSidebarItem` | 왼쪽 메뉴 |

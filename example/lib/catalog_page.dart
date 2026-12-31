@@ -16,10 +16,48 @@ class _CatalogPageState extends State<CatalogPage> {
   int? _minutes = 5;
   String? _city;
   int _row = 0;
+  String _mode = 'Normal';
+  final _picked = {'Movie'};
+  String _answer = '';
+
+  static const _files = ['Movie', 'Trailer', 'Interview'];
 
   static const _cities = ['서울', 'Berlin', 'London', 'New York', 'Paris', 'Singapore', 'Tokyo'];
 
   void _press() => setState(() => _pressed++);
+
+  Future<void> _ask() async {
+    final delete = await showCortlandDialog<bool>(
+      context: context,
+      builder: (context) => CortlandDialog(
+        title: const Text('Delete this file?'),
+        content: const Text('You can’t undo this action.'),
+        actions: [
+          CortlandButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          CortlandButton.primary(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) setState(() => _answer = delete == true ? 'Deleted' : 'Cancelled');
+  }
+
+  Future<void> _openSheet() => showCortlandSheet<void>(
+    context: context,
+    builder: (context) => CortlandSheet(
+      title: const Text('Subtitles'),
+      actions: [CortlandButton.primary(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
+      child: const CortlandListSection(
+        children: [
+          CortlandListTile(title: Text('Spoken language'), trailing: Text('English')),
+          CortlandListTile(title: Text('Translate to'), trailing: Text('한국어')),
+        ],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +109,51 @@ class _CatalogPageState extends State<CatalogPage> {
             child: CortlandSearchField(placeholder: 'Search', clearLabel: 'Clear'),
           ),
           SizedBox(width: 220, child: CortlandTextField(placeholder: 'Disabled', enabled: false)),
+        ]),
+        _group('Segmented control', [
+          CortlandSegmentedControl<String>(
+            value: _mode,
+            items: const ['Small', 'Normal', 'High quality'],
+            itemLabel: (mode) => mode,
+            onChanged: (mode) => setState(() => _mode = mode),
+          ),
+          CortlandSegmentedControl<int>(
+            value: 1,
+            items: const [1, 2],
+            itemLabel: (n) => 'Disabled $n',
+            onChanged: null,
+          ),
+        ]),
+        _group('Checkboxes', [
+          CortlandCheckbox(
+            value: _picked.isEmpty
+                ? false
+                : _picked.length == _files.length
+                ? true
+                : null,
+            onChanged: (all) => setState(() => all ? _picked.addAll(_files) : _picked.clear()),
+            child: const Text('All'),
+          ),
+          for (final file in _files)
+            CortlandCheckbox(
+              value: _picked.contains(file),
+              onChanged: (on) => setState(() => on ? _picked.add(file) : _picked.remove(file)),
+              child: Text(file),
+            ),
+          const CortlandCheckbox(value: true, onChanged: null, child: Text('Disabled')),
+        ]),
+        _group('Progress bars', const [
+          SizedBox(width: 220, child: CortlandProgressBar(value: 0.45, semanticLabel: 'Known progress')),
+          SizedBox(width: 220, child: CortlandProgressBar(semanticLabel: 'Unknown progress')),
+        ]),
+        _group('Tooltip, dialog and sheet', [
+          CortlandTooltip(
+            message: 'Shown when the pointer rests here',
+            child: CortlandButton(onPressed: _press, child: const Text('Point here')),
+          ),
+          CortlandButton(onPressed: _ask, child: const Text('Dialog…')),
+          CortlandButton(onPressed: _openSheet, child: const Text('Sheet…')),
+          Text(_answer),
         ]),
         Align(
           alignment: Alignment.centerLeft,
