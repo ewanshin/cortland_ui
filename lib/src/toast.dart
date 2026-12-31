@@ -7,10 +7,12 @@ import 'theme.dart';
 /// Shows a short message at the bottom of the window, such as 'Saved', that goes away by itself.
 ///
 /// A new message replaces the one on screen. With [actionLabel] and [onAction] it carries one button, such as
-/// 'Undo'. Returns a function that hides the message early.
+/// 'Undo'. [messageKey] goes to the message's text, so that tests can find it. Returns a function that hides the
+/// message early.
 VoidCallback showCortlandToast(
   BuildContext context, {
   required String message,
+  Key? messageKey,
   String? actionLabel,
   VoidCallback? onAction,
   Duration duration = const Duration(seconds: 4),
@@ -27,6 +29,7 @@ VoidCallback showCortlandToast(
     builder: (_) => _Toast(
       themes: InheritedTheme.capture(from: context, to: overlay.context),
       message: message,
+      messageKey: messageKey,
       actionLabel: actionLabel,
       onAction: onAction,
       duration: duration,
@@ -44,6 +47,7 @@ class _Toast extends StatefulWidget {
   const _Toast({
     required this.themes,
     required this.message,
+    required this.messageKey,
     required this.actionLabel,
     required this.onAction,
     required this.duration,
@@ -52,6 +56,7 @@ class _Toast extends StatefulWidget {
 
   final CapturedThemes themes;
   final String message;
+  final Key? messageKey;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Duration duration;
@@ -109,7 +114,11 @@ class _ToastState extends State<_Toast> {
                     Flexible(
                       child: Padding(
                         padding: const EdgeInsets.only(right: 6),
-                        child: Text(widget.message, style: theme.body.copyWith(color: foreground)),
+                        child: Text(
+                          widget.message,
+                          key: widget.messageKey,
+                          style: theme.body.copyWith(color: foreground),
+                        ),
                       ),
                     ),
                     if (action != null && widget.onAction != null)

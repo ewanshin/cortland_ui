@@ -176,6 +176,24 @@ void main() {
       expect(find.text('Again'), findsNothing);
     });
 
+    testWidgets('the message text carries the given key, so that tests can find it', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      );
+      showCortlandToast(context, message: 'Saved', messageKey: const Key('saved_toast'));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const Key('saved_toast'))).data, 'Saved');
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('leaves no timer when the window goes away', (tester) async {
       late BuildContext context;
       await tester.pumpWidget(
