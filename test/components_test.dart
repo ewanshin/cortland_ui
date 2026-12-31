@@ -131,6 +131,48 @@ void main() {
       expect(host(tester).value, 'Blueberry');
     });
 
+    testWidgets('shows section headings that are not picked, and indents their items', (tester) async {
+      String? value = 'Savings';
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => CortlandComboBox<String>(
+              value: value,
+              items: const ['Wallet', 'Checking', 'Savings', 'Card'],
+              itemLabel: (item) => item,
+              itemSection: (item) => switch (item) {
+                'Checking' || 'Savings' => 'Bank',
+                _ => null,
+              },
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(CortlandComboBox<String>));
+      await tester.pumpAndSettle();
+      // One heading over both bank items; it opens with the current item over the button.
+      expect(find.text('Bank'), findsOneWidget);
+      expect(tester.getSemantics(find.text('Bank')), isSemantics(label: 'Bank', isHeader: true));
+      final button = tester.getCenter(find.byType(CortlandComboBox<String>));
+      expect(tester.getCenter(find.text('Savings').last).dy, closeTo(button.dy, 1));
+      expect(tester.getTopLeft(find.text('Checking')).dx, greaterThan(tester.getTopLeft(find.text('Wallet')).dx));
+      expect(tester.getTopLeft(find.text('Card')).dx, tester.getTopLeft(find.text('Wallet')).dx);
+      // The heading is not an item: clicking it keeps the menu open.
+      await tester.tap(find.text('Bank'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bank'), findsOneWidget);
+      // The arrow keys go from item to item.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(value, 'Wallet');
+      expect(find.text('Bank'), findsNothing);
+      handle.dispose();
+    });
+
     testWidgets('Esc and an outside click close it without a change', (tester) async {
       await tester.pumpWidget(app(const ComboHost(items: items, initial: 'Apple')));
       await tester.tap(combo);

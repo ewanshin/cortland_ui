@@ -23,6 +23,7 @@ class CortlandComboBox<T> extends StatefulWidget {
     this.placeholder = '',
     this.focusNode,
     this.semanticLabel,
+    this.itemSection,
   });
 
   /// When null or not in [items], [placeholder] is shown.
@@ -33,6 +34,10 @@ class CortlandComboBox<T> extends StatefulWidget {
   final String placeholder;
   final FocusNode? focusNode;
   final String? semanticLabel;
+
+  /// Puts items under headings in the menu. Items next to each other with the same section share one heading,
+  /// which can't be picked, and are indented under it. Null for an item without a heading.
+  final String? Function(T item)? itemSection;
 
   @override
   State<CortlandComboBox<T>> createState() => _CortlandComboBoxState<T>();
@@ -58,6 +63,7 @@ class _CortlandComboBoxState<T> extends State<CortlandComboBox<T>> {
       _MenuRoute(
         anchor: button.localToGlobal(Offset.zero, ancestor: overlay) & button.size,
         labels: [for (final item in items) widget.itemLabel(item)],
+        sections: [for (final item in items) widget.itemSection?.call(item)],
         selected: _index,
         themes: InheritedTheme.capture(from: context, to: navigator.context),
         theme: CortlandTheme.of(context),
@@ -144,11 +150,26 @@ class _CortlandComboBoxState<T> extends State<CortlandComboBox<T>> {
 const _menuPadding = 5.0;
 const _checkWidth = 24.0;
 const _screenMargin = 8.0;
+const _sectionIndent = 12.0;
+
+/// Whether item [index] starts a new heading.
+bool _startsSection(List<String?> sections, int index) =>
+    sections[index] != null && (index == 0 || sections[index - 1] != sections[index]);
+
+/// The menu row of item [index], counting the headings above it.
+int _rowOf(List<String?> sections, int index) {
+  var row = index;
+  for (var i = 0; i <= index && i < sections.length; i++) {
+    if (_startsSection(sections, i)) row++;
+  }
+  return row;
+}
 
 class _MenuRoute extends PopupRoute<int> {
   _MenuRoute({
     required this.anchor,
     required this.labels,
+    required this.sections,
     required this.selected,
     required this.themes,
     required this.theme,
@@ -156,6 +177,7 @@ class _MenuRoute extends PopupRoute<int> {
 
   final Rect anchor;
   final List<String> labels;
+  final List<String?> sections;
   final int selected;
   final CapturedThemes themes;
   final CortlandThemeData theme;
@@ -178,13 +200,14 @@ class _MenuRoute extends PopupRoute<int> {
           builder: (context, constraints) {
             final scaled = MediaQuery.textScalerOf(context).scale(theme.metrics.fontSize) * 1.3 + 6;
             final itemHeight = math.max(theme.metrics.controlHeight, scaled);
-            final row = math.max(selected, 0);
+            final row = labels.isEmpty ? 0 : _rowOf(sections, math.max(selected, 0));
             return CustomSingleChildLayout(
               delegate: _MenuLayout(anchor: anchor, selectedCenter: _menuPadding + (row + 0.5) * itemHeight),
               child: FadeTransition(
                 opacity: animation,
                 child: _Menu(
                   labels: labels,
+                  sections: sections,
                   selected: selected,
                   itemHeight: itemHeight,
                   viewport: constraints.maxHeight - 2 * _screenMargin - 2 * _menuPadding,
@@ -229,9 +252,16 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 }
 
 class _Menu extends StatefulWidget {
-  const _Menu({required this.labels, required this.selected, required this.itemHeight, required this.viewport});
+  const _Menu({
+    required this.labels,
+    required this.sections,
+    required this.selected,
+    required this.itemHeight,
+    required this.viewport,
+  });
 
   final List<String> labels;
+  final List<String?> sections;
   final int selected;
   final double itemHeight;
   final double viewport;
@@ -272,8 +302,10 @@ class _MenuState extends State<_Menu> {
   }
 
   double _offsetToShow(int index, double current) {
-    final max = math.max(0.0, widget.labels.length * widget.itemHeight - widget.viewport);
-    final top = math.max(index, 0) * widget.itemHeight;
+    final labels = widget.labels;
+    final rows = labels.isEmpty ? 0 : _rowOf(widget.sections, labels.length - 1) + 1;
+    final max = math.max(0.0, rows * widget.itemHeight - widget.viewport);
+    final top = labels.isEmpty ? 0.0 : _rowOf(widget.sections, math.max(index, 0)) * widget.itemHeight;
     final lowest = top + widget.itemHeight - widget.viewport;
     return (lowest > top ? top : current.clamp(lowest, top)).clamp(0.0, max);
   }
@@ -342,7 +374,8 @@ class _MenuState extends State<_Menu> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (index, label) in widget.labels.indexed)
+                for (final (index, label) in widget.labels.indexed) ...[
+                  if (_startsSection(widget.sections, index)) _heading(theme, widget.sections[index]!),
                   Semantics(
                     button: true,
                     selected: index == widget.selected,
@@ -359,6 +392,7 @@ class _MenuState extends State<_Menu> {
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -367,8 +401,24 @@ class _MenuState extends State<_Menu> {
     );
   }
 
+  Widget _heading(CortlandThemeData theme, String section) => Semantics(
+    header: true,
+    child: Container(
+      height: widget.itemHeight,
+      padding: const EdgeInsets.only(left: _checkWidth, right: 12),
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        section,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.body.copyWith(color: theme.secondaryText, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+
   Widget _item(CortlandThemeData theme, int index, String label) {
     final highlighted = index == _highlighted;
+    final indent = widget.sections[index] != null ? _sectionIndent : 0.0;
     final color = highlighted ? theme.onAccent : theme.text;
     return Container(
       height: widget.itemHeight,
@@ -387,6 +437,7 @@ class _MenuState extends State<_Menu> {
                   )
                 : null,
           ),
+          SizedBox(width: indent),
           Flexible(
             child: Text(
               label,

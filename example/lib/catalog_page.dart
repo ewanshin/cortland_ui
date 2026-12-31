@@ -15,6 +15,7 @@ class _CatalogPageState extends State<CatalogPage> {
   bool _off = false;
   int? _minutes = 5;
   String? _city;
+  String _account = 'Savings';
   int _row = 0;
   int _card = 0;
   String _mode = 'Normal';
@@ -136,6 +137,14 @@ class _CatalogPageState extends State<CatalogPage> {
             items: _cities,
             itemLabel: (city) => city,
             onChanged: (value) => setState(() => _city = value),
+          ),
+          CortlandComboBox<String>(
+            semanticLabel: 'Account',
+            value: _account,
+            items: const ['Wallet', 'Checking', 'Savings', 'Credit card'],
+            itemLabel: (account) => account,
+            itemSection: (account) => account == 'Checking' || account == 'Savings' ? 'Bank' : null,
+            onChanged: (value) => setState(() => _account = value),
           ),
           CortlandComboBox<int>(value: 1, items: const [1], itemLabel: (_) => 'Disabled', onChanged: null),
         ]),

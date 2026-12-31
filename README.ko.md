@@ -70,7 +70,7 @@ CortlandComboBox<int>(
 |---|---|
 | `CortlandButton` | 보통, `.primary`, `.destructive`, `.plain`. 모두 `small`로 작게 쓸 수 있음 |
 | `CortlandIconButton` | 아이콘만 있는 버튼. 도움말이 마우스를 올리면 뜨고 화면 읽기 프로그램이 읽음 |
-| `CortlandComboBox` | 고른 항목이 버튼 자리에 겹쳐 열림. 화살표, Home, End, Enter, Esc, 글자로 찾기 |
+| `CortlandComboBox` | 고른 항목이 버튼 자리에 겹쳐 열림. 화살표, Home, End, Enter, Esc, 글자로 찾기. 고를 수 없는 묶음 머리(`itemSection`) 선택 |
 | `CortlandSwitch` | 켜고 끄기 |
 | `CortlandCheckbox` | 켜짐, 꺼짐, 일부만 선택됨. 글자를 함께 붙일 수 있음 |
 | `CortlandSegmentedControl` | 모두 보이는 몇 가지 중 하나 고르기. 좌우 화살표 |
