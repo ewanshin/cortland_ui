@@ -189,6 +189,16 @@ void main() {
       expect(host(tester).changes, 0);
     });
 
+    testWidgets('picking the current item reports it again, like a dropdown button', (tester) async {
+      await tester.pumpWidget(app(const ComboHost(items: items, initial: 'Banana')));
+      await tester.tap(combo);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Banana').last);
+      await tester.pumpAndSettle();
+      expect(host(tester).changes, 1);
+      expect(host(tester).value, 'Banana');
+    });
+
     testWidgets('opens with the current item over the button text', (tester) async {
       await tester.pumpWidget(app(const ComboHost(items: items, initial: 'Banana')));
       final before = tester.getTopLeft(find.text('Banana'));

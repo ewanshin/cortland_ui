@@ -12,7 +12,8 @@ import 'theme.dart';
 /// Lets the user pick one item from a menu.
 ///
 /// The menu opens with the current item on top of the button. Supports the arrow keys,
-/// Home, End, Enter, Esc and type-to-find. Disabled when [onChanged] is null.
+/// Home, End, Enter, Esc and type-to-find. Disabled when [onChanged] is null. Picking an item calls [onChanged],
+/// even when it is the current one.
 class CortlandComboBox<T> extends StatefulWidget {
   const CortlandComboBox({
     super.key,
@@ -71,7 +72,8 @@ class _CortlandComboBoxState<T> extends State<CortlandComboBox<T>> {
     );
     if (!mounted) return;
     setState(() => _open = false);
-    if (chosen != null && items[chosen] != widget.value) widget.onChanged?.call(items[chosen]);
+    // Like Flutter's dropdown button, picking the current item reports it too.
+    if (chosen != null) widget.onChanged?.call(items[chosen]);
   }
 
   @override
