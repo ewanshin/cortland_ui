@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'glyphs.dart';
 import 'theme.dart';
 
 /// An entry of [showCortlandMenu]: a [CortlandMenuItem] or a [CortlandMenuDivider].
@@ -17,6 +18,7 @@ class CortlandMenuItem<T> extends CortlandMenuEntry<T> {
     this.icon,
     this.enabled = true,
     this.destructive = false,
+    this.checked = false,
   });
 
   /// What [showCortlandMenu] completes with.
@@ -27,6 +29,9 @@ class CortlandMenuItem<T> extends CortlandMenuEntry<T> {
 
   /// For actions that are hard to undo, such as delete.
   final bool destructive;
+
+  /// Shows a check mark, for the current choice among several items.
+  final bool checked;
 }
 
 class CortlandMenuDivider extends CortlandMenuEntry<Never> {
@@ -118,6 +123,9 @@ class _Menu<T> extends StatefulWidget {
 
 class _MenuState<T> extends State<_Menu<T>> {
   int _highlighted = -1;
+
+  /// Leaves room for check marks when any item has one.
+  late final bool _hasCheck = widget.items.any((entry) => entry is CortlandMenuItem<T> && entry.checked);
 
   bool _isPickable(int index) => switch (widget.items[index]) {
     CortlandMenuItem(:final enabled) => enabled,
@@ -213,6 +221,7 @@ class _MenuState<T> extends State<_Menu<T>> {
         button: true,
         enabled: item.enabled,
         onTap: item.enabled ? () => _pick(index) : null,
+        checked: item.checked ? true : null,
         child: MouseRegion(
           onHover: (_) {
             final next = item.enabled ? index : -1;
@@ -233,6 +242,16 @@ class _MenuState<T> extends State<_Menu<T>> {
                 ),
                 child: Row(
                   children: [
+                    if (_hasCheck)
+                      SizedBox(
+                        width: theme.metrics.fontSize + 6,
+                        child: item.checked
+                            ? Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: GlyphIcon(Glyph.check, color: color, size: theme.metrics.fontSize - 2),
+                              )
+                            : null,
+                      ),
                     if (item.icon != null) ...[
                       IconTheme(
                         data: IconThemeData(color: color, size: theme.metrics.fontSize + 2),

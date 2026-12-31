@@ -21,6 +21,8 @@ class _CatalogPageState extends State<CatalogPage> {
   String _answer = '';
   int? _file;
   final _open = {'Videos'};
+  int _tab = 0;
+  String _sort = 'Newest';
 
   static const _tree = [
     ('Videos', 'Movie.mp4', '1.2 GB'),
@@ -228,6 +230,75 @@ class _CatalogPageState extends State<CatalogPage> {
           CortlandButton(onPressed: _ask, child: const Text('Dialog…')),
           CortlandButton(onPressed: _openSheet, child: const Text('Sheet…')),
           Text(_answer),
+        ]),
+        _group('Toolbar and tab bar', [
+          SizedBox(
+            width: 420,
+            child: CortlandToolbar(
+              leading: CortlandBackButton(onPressed: _press, semanticLabel: 'Back', label: 'Mail'),
+              title: const Text('Inbox'),
+              subtitle: const Text('12 unread'),
+              actions: [
+                CortlandMenuButton<String>(
+                  semanticLabel: 'Sort',
+                  items: [
+                    for (final sort in const ['Newest', 'Oldest'])
+                      CortlandMenuItem(value: sort, label: sort, checked: sort == _sort),
+                  ],
+                  onSelected: (sort) => setState(() => _sort = sort),
+                  child: const Icon(CupertinoIcons.ellipsis_circle),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 360,
+            child: CortlandTabBar(
+              items: const [
+                CortlandTabItem(icon: Icon(CupertinoIcons.tray), label: 'Inbox', badge: '3'),
+                CortlandTabItem(icon: Icon(CupertinoIcons.paperplane), label: 'Sent'),
+                CortlandTabItem(icon: Icon(CupertinoIcons.gear), label: 'Settings'),
+              ],
+              selected: _tab,
+              onSelected: (tab) => setState(() => _tab = tab),
+            ),
+          ),
+        ]),
+        _group('Feedback', [
+          const CortlandBadge(label: '7'),
+          const CortlandActivityIndicator(semanticLabel: 'Loading'),
+          CortlandButton(
+            onPressed: () => showCortlandToast(
+              context,
+              message: 'Message deleted',
+              actionLabel: 'Undo',
+              onAction: () => setState(() => _answer = 'Undone'),
+            ),
+            child: const Text('Toast'),
+          ),
+          CortlandButton(
+            onPressed: () => showCortlandBottomSheet<void>(
+              context: context,
+              builder: (context) => const Padding(
+                padding: EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: CortlandListSection(
+                  children: [
+                    CortlandListTile(title: Text('Spoken language'), trailing: Text('English')),
+                    CortlandListTile(title: Text('Translate to'), trailing: Text('한국어')),
+                  ],
+                ),
+              ),
+            ),
+            child: const Text('Bottom sheet…'),
+          ),
+          CortlandContextMenu<String>(
+            items: () => const [
+              CortlandMenuItem(value: 'Copied', label: 'Copy'),
+              CortlandMenuItem(value: 'Deleted', label: 'Delete', destructive: true),
+            ],
+            onSelected: (picked) => setState(() => _answer = picked),
+            child: const Text('Right-click or hold here'),
+          ),
         ]),
         Align(
           alignment: Alignment.centerLeft,

@@ -13,6 +13,7 @@ class CortlandListTile extends StatelessWidget {
     this.trailing,
     this.selected = false,
     this.onTap,
+    this.onLongPress,
   });
 
   final Widget title;
@@ -21,6 +22,9 @@ class CortlandListTile extends StatelessWidget {
   final Widget? trailing;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Pressing and holding, such as to start selecting several rows.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -65,34 +69,37 @@ class CortlandListTile extends StatelessWidget {
         ),
       ),
     );
-    if (onTap == null) return row;
+    if (onTap == null && onLongPress == null) return row;
     return Semantics(
       button: true,
       selected: selected,
       onTap: onTap,
-      child: Pressable(
-        onPressed: onTap,
-        builder: (context, state) => FocusRing(
-          visible: state.focused,
-          color: theme.accent,
-          radius: theme.metrics.controlRadius,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: selected
-                  ? theme.accent
-                  : state.pressed
-                  ? theme.selection
-                  : state.hovered
-                  ? theme.hover
-                  : null,
-              borderRadius: BorderRadius.circular(theme.metrics.controlRadius),
-            ),
-            child: row,
-          ),
-        ),
-      ),
+      onLongPress: onLongPress,
+      child: GestureDetector(excludeFromSemantics: true, onLongPress: onLongPress, child: _pressable(theme, row)),
     );
   }
+
+  Widget _pressable(CortlandThemeData theme, Widget row) => Pressable(
+    onPressed: onTap,
+    builder: (context, state) => FocusRing(
+      visible: state.focused,
+      color: theme.accent,
+      radius: theme.metrics.controlRadius,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected
+              ? theme.accent
+              : state.pressed
+              ? theme.selection
+              : state.hovered
+              ? theme.hover
+              : null,
+          borderRadius: BorderRadius.circular(theme.metrics.controlRadius),
+        ),
+        child: row,
+      ),
+    ),
+  );
 }
 
 /// Groups rows in a rounded box with separators, as on a settings page.
