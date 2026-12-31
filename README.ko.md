@@ -1,0 +1,72 @@
+# cortland_ui
+
+[English](README.md) | 한국어
+
+맥 느낌의 Flutter 부품 모음. 문법은 Flutter를 그대로 따르고, 모양과 동작만 맥처럼 만든다.
+Windows, macOS, iOS, Android에서 같은 모양으로 나온다.
+
+## 견본 앱 실행
+
+```
+cd example
+flutter run -d windows
+```
+
+위쪽 도구 모음에서 강조색, 터치 크기, 다크 모드를 바꿔 볼 수 있다.
+
+## 앱에서 쓰기
+
+`pubspec.yaml`:
+
+```yaml
+dependencies:
+  cortland_ui:
+    path: ../cortland_ui
+```
+
+앱 바깥에 테마를 한 번 두고, 화면을 `CortlandSurface`로 감싼다. 기존 `MaterialApp`은 그대로 두고 화면 단위로 옮길 수 있다.
+
+```dart
+CortlandTheme(
+  data: CortlandThemeData.light(accent: const Color(0xFFE08A1E)),
+  child: MaterialApp(home: CortlandSurface(child: ...)),
+)
+
+CortlandButton.primary(onPressed: save, child: const Text('저장'))
+
+CortlandComboBox<int>(
+  value: minutes,
+  items: const [1, 5, 10],
+  itemLabel: (m) => '$m분',
+  onChanged: setMinutes,
+)
+```
+
+`onPressed`나 `onChanged`가 null이면 비활성이다.
+
+## 부품
+
+| 부품 | 내용 |
+|---|---|
+| `CortlandButton` | 보통, `.primary`, `.destructive`, `.plain` |
+| `CortlandComboBox` | 고른 항목이 버튼 자리에 겹쳐 열림. 화살표, Home, End, Enter, Esc, 글자로 찾기 |
+| `CortlandSwitch` | 켜고 끄기 |
+| `CortlandTextField`, `CortlandSearchField` | 한 줄 입력, 검색 |
+| `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
+| `CortlandSidebar`, `CortlandSidebarHeader`, `CortlandSidebarItem` | 왼쪽 메뉴 |
+| `CortlandTheme`, `CortlandThemeData`, `CortlandMetrics` | 색, 글꼴, 크기(`desktop`, `touch`) |
+
+## 글꼴
+
+애플 기기에서는 시스템 글꼴을, 나머지에서는 `fonts/`의 Pretendard(SIL OFL 1.1)를 쓴다.
+
+## 테스트
+
+```
+flutter test
+cd example && flutter test
+```
+
+`SHOTS=<폴더>` 환경 변수를 주면 견본 화면을 PNG로 남긴다.
+
+애플과 관련이 없는 독립 프로젝트다. Mac, macOS, iOS는 Apple Inc.의 상표다.

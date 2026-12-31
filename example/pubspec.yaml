@@ -1,0 +1,20 @@
+name: cortland_ui_example
+description: "Sample app for cortland_ui."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cupertino_icons: ^1.0.8
+  cupertino_ui: ^1.1.8
+  flutter:
+    sdk: flutter
+  cortland_ui:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

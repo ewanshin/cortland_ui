@@ -1,0 +1,149 @@
+import 'package:flutter/widgets.dart';
+
+import 'pressable.dart';
+import 'theme.dart';
+
+/// A row of a list. Filled with the accent color when [selected].
+class CortlandListTile extends StatelessWidget {
+  const CortlandListTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.selected = false,
+    this.onTap,
+  });
+
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CortlandTheme.of(context);
+    final foreground = selected ? theme.onAccent : theme.text;
+    final secondary = selected ? theme.onAccent.withValues(alpha: 0.85) : theme.secondaryText;
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: theme.metrics.rowHeight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: IconTheme(
+          data: IconThemeData(color: foreground, size: theme.metrics.fontSize + 5),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 10)],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DefaultTextStyle(
+                      style: theme.body.copyWith(color: foreground),
+                      child: title,
+                    ),
+                    if (subtitle != null)
+                      DefaultTextStyle(
+                        style: theme.small.copyWith(color: secondary),
+                        child: subtitle!,
+                      ),
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 12),
+                DefaultTextStyle(
+                  style: theme.body.copyWith(color: secondary),
+                  child: trailing!,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      selected: selected,
+      onTap: onTap,
+      child: Pressable(
+        onPressed: onTap,
+        builder: (context, state) => FocusRing(
+          visible: state.focused,
+          color: theme.accent,
+          radius: theme.metrics.controlRadius,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected
+                  ? theme.accent
+                  : state.pressed
+                  ? theme.selection
+                  : state.hovered
+                  ? theme.hover
+                  : null,
+              borderRadius: BorderRadius.circular(theme.metrics.controlRadius),
+            ),
+            child: row,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Groups rows in a rounded box with separators, as on a settings page.
+///
+/// For a list of selectable rows, use [CortlandListTile]s without this box.
+class CortlandListSection extends StatelessWidget {
+  const CortlandListSection({super.key, this.header, this.footer, required this.children});
+
+  final Widget? header;
+  final Widget? footer;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CortlandTheme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: DefaultTextStyle(style: theme.heading, child: header!),
+          ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.content,
+            borderRadius: BorderRadius.circular(theme.metrics.controlRadius + 4),
+            border: Border.all(color: theme.separator),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, child) in children.indexed) ...[
+                if (index > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: SizedBox(height: 1, child: ColoredBox(color: theme.separator)),
+                  ),
+                child,
+              ],
+            ],
+          ),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+            child: DefaultTextStyle(style: theme.small, child: footer!),
+          ),
+      ],
+    );
+  }
+}
