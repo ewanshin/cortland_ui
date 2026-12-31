@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 class CortlandMetrics {
   const CortlandMetrics({
     required this.controlHeight,
+    required this.smallControlHeight,
     required this.rowHeight,
     required this.fontSize,
     required this.smallFontSize,
@@ -15,6 +16,7 @@ class CortlandMetrics {
   });
 
   final double controlHeight;
+  final double smallControlHeight;
   final double rowHeight;
   final double fontSize;
   final double smallFontSize;
@@ -24,6 +26,7 @@ class CortlandMetrics {
 
   static const desktop = CortlandMetrics(
     controlHeight: 26,
+    smallControlHeight: 22,
     rowHeight: 30,
     fontSize: 13,
     smallFontSize: 11,
@@ -34,6 +37,7 @@ class CortlandMetrics {
 
   static const touch = CortlandMetrics(
     controlHeight: 44,
+    smallControlHeight: 34,
     rowHeight: 48,
     fontSize: 17,
     smallFontSize: 13,

@@ -78,6 +78,12 @@ class _CatalogPageState extends State<CatalogPage> {
           const CortlandButton(onPressed: null, child: Text('Disabled')),
           const CortlandButton.primary(onPressed: null, child: Text('Disabled')),
         ]),
+        _group('Small buttons', [
+          CortlandButton.primary(small: true, onPressed: _press, child: const Text('Download')),
+          CortlandButton(small: true, onPressed: _press, child: const Text('Change')),
+          CortlandButton.destructive(small: true, onPressed: _press, child: const Text('Delete')),
+          const CortlandButton(small: true, onPressed: null, child: Text('Disabled')),
+        ]),
         _group('Combo boxes', [
           CortlandComboBox<int>(
             semanticLabel: 'Auto-lock',

@@ -12,6 +12,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.small = false,
     this.focusNode,
     this.autofocus = false,
   }) : _kind = _Kind.normal;
@@ -21,6 +22,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.small = false,
     this.focusNode,
     this.autofocus = false,
   }) : _kind = _Kind.primary;
@@ -30,6 +32,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.small = false,
     this.focusNode,
     this.autofocus = false,
   }) : _kind = _Kind.destructive;
@@ -39,12 +42,16 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.small = false,
     this.focusNode,
     this.autofocus = false,
   }) : _kind = _Kind.plain;
 
   final VoidCallback? onPressed;
   final Widget child;
+
+  /// A smaller button, for list rows and next to other controls.
+  final bool small;
   final FocusNode? focusNode;
   final bool autofocus;
   final _Kind _kind;
@@ -54,6 +61,9 @@ class CortlandButton extends StatelessWidget {
     final theme = CortlandTheme.of(context);
     final metrics = theme.metrics;
     final enabled = onPressed != null;
+    final height = small ? metrics.smallControlHeight : metrics.controlHeight;
+    final fontSize = small ? metrics.fontSize - 1 : metrics.fontSize;
+    final padding = small ? metrics.controlPadding - 3 : metrics.controlPadding;
     final foreground = switch (_kind) {
       _Kind.normal || _Kind.plain => theme.text,
       _Kind.primary => theme.onAccent,
@@ -77,21 +87,21 @@ class CortlandButton extends StatelessWidget {
               child: DecoratedBox(
                 decoration: _decoration(theme, state),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: metrics.controlHeight, minWidth: metrics.controlHeight),
+                  constraints: BoxConstraints(minHeight: height, minWidth: height),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: _kind == _Kind.plain ? metrics.controlPadding / 2 : metrics.controlPadding,
-                      vertical: 2,
+                      horizontal: _kind == _Kind.plain ? padding / 2 : padding,
+                      vertical: small ? 1 : 2,
                     ),
                     child: Center(
                       widthFactor: 1,
                       heightFactor: 1,
                       child: DefaultTextStyle(
-                        style: theme.body.copyWith(color: foreground, fontWeight: FontWeight.w500),
+                        style: theme.body.copyWith(color: foreground, fontSize: fontSize, fontWeight: FontWeight.w500),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         child: IconTheme(
-                          data: IconThemeData(color: foreground, size: metrics.fontSize + 3),
+                          data: IconThemeData(color: foreground, size: fontSize + 3),
                           child: child,
                         ),
                       ),

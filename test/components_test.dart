@@ -57,6 +57,20 @@ void main() {
       expect(count, 3);
     });
 
+    testWidgets('small is smaller and still works', (tester) async {
+      var count = 0;
+      Widget button({required bool small}) =>
+          app(CortlandButton(small: small, onPressed: () => count++, child: const Text('Save')));
+      await tester.pumpWidget(button(small: false));
+      final standard = tester.getSize(find.byType(CortlandButton));
+      await tester.pumpWidget(button(small: true));
+      final small = tester.getSize(find.byType(CortlandButton));
+      await tester.tap(find.text('Save'));
+      expect((standard.height, small.height), (26, 22));
+      expect(small.width, lessThan(standard.width));
+      expect(count, 1);
+    });
+
     testWidgets('is announced as disabled without onPressed', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(app(const CortlandButton(onPressed: null, child: Text('Save'))));

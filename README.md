@@ -51,7 +51,7 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 
 | Widget | |
 |---|---|
-| `CortlandButton` | Standard, `.primary`, `.destructive` and `.plain` |
+| `CortlandButton` | Standard, `.primary`, `.destructive` and `.plain`, each also `small` |
 | `CortlandComboBox` | Opens with the current item over the button. Arrow keys, Home, End, Enter, Esc, type-to-find |
 | `CortlandSwitch` | On/off |
 | `CortlandCheckbox` | On, off and mixed, with an optional label |

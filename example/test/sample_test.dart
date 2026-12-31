@@ -44,7 +44,7 @@ void main() {
       testWidgets('${page.name} ${dark ? 'dark' : 'light'}', (tester) async {
         // Tests run as Android by default, so the font is Pretendard.
         tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(1000, 980);
+        tester.view.physicalSize = const Size(1000, 1060);
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           RepaintBoundary(
