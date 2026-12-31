@@ -23,7 +23,25 @@ flutter run -d windows
 ```yaml
 dependencies:
   cortland_ui:
+    git:
+      url: https://github.com/ewanshin/cortland_ui.git
+      ref: main
+```
+
+pub.dev에는 올리지 않았다. 이름이 아직 바뀔 수 있으므로, 한 버전에 고정하려면 `ref`에 커밋 해시를 적는다.
+
+부품과 앱을 함께 고칠 때는 내려받은 폴더를 가리킨다.
+
+```yaml
+dependencies:
+  cortland_ui:
     path: ../cortland_ui
+```
+
+그다음 import한다.
+
+```dart
+import 'package:cortland_ui/cortland_ui.dart';
 ```
 
 앱 바깥에 테마를 한 번 두고, 화면을 `CortlandSurface`로 감싼다. 기존 `MaterialApp`은 그대로 두고 화면 단위로 옮길 수 있다.

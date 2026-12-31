@@ -23,7 +23,25 @@ The toolbar at the top switches the accent color, touch sizes and dark mode.
 ```yaml
 dependencies:
   cortland_ui:
+    git:
+      url: https://github.com/ewanshin/cortland_ui.git
+      ref: main
+```
+
+The package is not on pub.dev. Names may still change, so put a commit hash in `ref` to stay on one version.
+
+To work on the package and an app side by side, use a local copy instead:
+
+```yaml
+dependencies:
+  cortland_ui:
     path: ../cortland_ui
+```
+
+Then import it:
+
+```dart
+import 'package:cortland_ui/cortland_ui.dart';
 ```
 
 Put the theme around the app once, and wrap each page in a `CortlandSurface`. An existing `MaterialApp` can
