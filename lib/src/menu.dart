@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'icon_button.dart';
 import 'theme.dart';
 
 /// An entry of [showCortlandMenu]: a [CortlandMenuItem] or a [CortlandMenuDivider].
@@ -48,6 +49,43 @@ Future<T?> showCortlandMenu<T>({
       items: items,
       themes: InheritedTheme.capture(from: context, to: navigator.context),
     ),
+  );
+}
+
+/// An icon that opens a menu below it.
+class CortlandMenuButton<T> extends StatelessWidget {
+  const CortlandMenuButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.items,
+    required this.onSelected,
+    this.small = false,
+  });
+
+  final Widget icon;
+
+  /// Also what screen readers call the button.
+  final String tooltip;
+  final List<CortlandMenuEntry<T>> items;
+
+  /// Disabled when null.
+  final ValueChanged<T>? onSelected;
+  final bool small;
+
+  Future<void> _open(BuildContext context) async {
+    final box = context.findRenderObject()! as RenderBox;
+    final position = box.localToGlobal(Offset(0, box.size.height + 2));
+    final value = await showCortlandMenu<T>(context: context, position: position, items: items);
+    if (value != null) onSelected?.call(value);
+  }
+
+  @override
+  Widget build(BuildContext context) => CortlandIconButton(
+    icon: icon,
+    tooltip: tooltip,
+    small: small,
+    onPressed: onSelected == null ? null : () => _open(context),
   );
 }
 
@@ -225,7 +263,7 @@ class _MenuState<T> extends State<_Menu<T>> {
             child: Opacity(
               opacity: item.enabled ? 1 : 0.4,
               child: Container(
-                height: theme.metrics.controlHeight,
+                constraints: BoxConstraints(minHeight: theme.metrics.controlHeight),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   color: highlighted ? theme.accent : null,

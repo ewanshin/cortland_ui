@@ -74,11 +74,17 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandSwitch` | On/off |
 | `CortlandCheckbox` | On, off and mixed, with an optional label |
 | `CortlandSegmentedControl` | Picks one of a few visible choices. Left and right arrow keys |
-| `CortlandProgressBar` | Known or unknown progress |
+| `CortlandProgressBar`, `CortlandProgressRing` | Known or unknown progress, and a small ring |
 | `CortlandTooltip` | Help text on hover, or on a long press |
 | `showCortlandDialog`, `CortlandDialog` | A short question with buttons. Esc cancels |
 | `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
-| `CortlandTextField`, `CortlandSearchField` | Single-line input and search |
+| `CortlandTextField`, `CortlandSearchField` | Input with an optional label, help and error text, and search |
+| `CortlandSlider` | Picks a number from a range. Arrow keys |
+| `CortlandIconButton`, `CortlandMenuButton` | An icon with a tooltip, and one that opens a menu |
+| `CortlandMessages` | Short messages at the bottom of the window, with an optional action |
+| `CortlandExpander`, `CortlandDivider` | A title that shows and hides more, and a thin line |
+| `CortlandPage`, `CortlandTopBar` | A page clear of the notch and the keyboard, with a top bar and a drawer for narrow windows |
+| `CortlandSwitchTile` | A settings row with a switch |
 | `CortlandListTile`, `CortlandListSection` | List rows, and rounded groups for settings pages |
 | `CortlandTable`, `CortlandDisclosure` | Many rows in columns, also as a tree. Arrow keys, Page Up and Down, Home, End, Enter |
 | `showCortlandMenu` | A menu at a place, such as for a right click. Arrow keys, Enter, Esc |

@@ -42,7 +42,8 @@ Future<T?> _show<T>(
         child: CallbackShortcuts(
           bindings: {
             const SingleActivator(LogicalKeyboardKey.escape): () {
-              if (dismissible) Navigator.of(context).pop();
+              // Asks, because the content can have a PopScope of its own.
+              Navigator.of(context).maybePop();
             },
           },
           // A scope of its own, so that Esc works before anything inside has the focus.
@@ -79,10 +80,11 @@ Future<T?> _show<T>(
 
 /// A short question or message with buttons. Show it with [showCortlandDialog].
 class CortlandDialog extends StatelessWidget {
-  const CortlandDialog({super.key, required this.title, this.content, required this.actions});
+  const CortlandDialog({super.key, required this.title, this.content, this.width = 340, required this.actions});
 
   final Widget title;
   final Widget? content;
+  final double width;
 
   /// Buttons, with the main one last. Give that one `autofocus` to let Enter press it.
   final List<Widget> actions;
@@ -91,7 +93,7 @@ class CortlandDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CortlandTheme.of(context);
     return _Panel(
-      width: 340,
+      width: width,
       actions: actions,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -151,21 +153,25 @@ class _Panel extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (title != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                    child: Semantics(
-                      header: true,
-                      child: DefaultTextStyle(style: theme.heading, child: title!),
-                    ),
-                  ),
-                // Half of the space stays when the content scrolls.
+                // The title scrolls too: a phone with its keyboard open has little room. Half of the space stays.
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      child: child,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: [
+                          if (title != null)
+                            Semantics(
+                              header: true,
+                              child: DefaultTextStyle(style: theme.heading, child: title!),
+                            ),
+                          child,
+                        ],
+                      ),
                     ),
                   ),
                 ),
