@@ -249,6 +249,50 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('the card opens by mouse and keyboard, reports its state, and keeps its content in place', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var presses = 0;
+      Widget card({required bool selected, VoidCallback? onPressed}) => app(
+        Center(
+          child: SizedBox(
+            width: 200,
+            child: CortlandCard(
+              key: const Key('card'),
+              selected: selected,
+              onPressed: onPressed,
+              child: const Text('Travel', key: Key('body')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(card(selected: false, onPressed: () => presses++));
+      final plain = tester.getTopLeft(find.byKey(const Key('body')));
+      await tester.tap(find.text('Travel'));
+      expect(presses, 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(presses, 2);
+      expect(
+        tester.getSemantics(find.byKey(const Key('card'))),
+        isSemantics(label: 'Travel', isButton: true, hasSelectedState: true, isSelected: false, hasTapAction: true),
+      );
+
+      await tester.pumpWidget(card(selected: true, onPressed: () => presses++));
+      expect(tester.getTopLeft(find.byKey(const Key('body'))), plain);
+      expect(
+        tester.getSemantics(find.byKey(const Key('card'))),
+        isSemantics(label: 'Travel', isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true),
+      );
+
+      await tester.pumpWidget(card(selected: false));
+      await tester.tap(find.text('Travel'));
+      expect(presses, 2);
+      expect(tester.getSemantics(find.byKey(const Key('card'))).flagsCollection.isButton, isFalse);
+      handle.dispose();
+    });
+
     testWidgets('the disclosure group opens and closes by mouse and keyboard, and reports it', (tester) async {
       final handle = tester.ensureSemantics();
       final changes = <bool>[];

@@ -83,6 +83,7 @@ CortlandComboBox<int>(
 | `CortlandTextField`, `CortlandSearchField` | 글자 입력(여러 줄, 입력 서식, 오류 테두리), 검색 |
 | `CortlandAutocomplete` | 치는 동안 아래에 맞는 항목을 보여 주는 입력칸. 화살표, Enter, Esc |
 | `CortlandGroupBox`, `CortlandDivider` | 관련된 조작을 제목과 함께 묶는 둥근 상자, 얇은 선 |
+| `CortlandCard` | 누르면 무언가를 여는 둥근 상자, 고른 것은 강조 테두리 |
 | `CortlandDisclosureGroup` | 누르면 아래 내용을 펴고 접는 제목 |
 | `CortlandReorderableList`, `CortlandDragHandle` | 손잡이를 끌어 순서를 바꾸는 목록 |
 | `showCortlandActionSheet` | 아래에서 올라오는 몇 가지 동작과 취소 |

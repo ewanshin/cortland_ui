@@ -7,6 +7,7 @@ export 'src/autocomplete.dart';
 export 'src/badge.dart';
 export 'src/bottom_sheet.dart';
 export 'src/button.dart';
+export 'src/card.dart';
 export 'src/checkbox.dart';
 export 'src/chip.dart';
 export 'src/combo_box.dart';

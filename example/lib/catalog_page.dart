@@ -16,6 +16,7 @@ class _CatalogPageState extends State<CatalogPage> {
   int? _minutes = 5;
   String? _city;
   int _row = 0;
+  int _card = 0;
   String _mode = 'Normal';
   final _picked = {'Movie'};
   String _answer = '';
@@ -317,6 +318,24 @@ class _CatalogPageState extends State<CatalogPage> {
               ],
             ),
           ),
+        ]),
+        _group('Cards', [
+          for (final (index, name) in const ['Groceries', 'Travel'].indexed)
+            SizedBox(
+              width: 200,
+              child: CortlandCard(
+                selected: _card == index,
+                onPressed: () => setState(() => _card = index),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name),
+                    const SizedBox(height: 8),
+                    CortlandProgressBar(value: 0.3 + index * 0.4),
+                  ],
+                ),
+              ),
+            ),
         ]),
         _group('Toolbar and tab bar', [
           SizedBox(

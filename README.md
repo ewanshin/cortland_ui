@@ -84,6 +84,7 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandTextField`, `CortlandSearchField` | Text input (one or more lines, input formatters, an error border) and search |
 | `CortlandAutocomplete` | A text field that suggests matches below it. Arrow keys, Enter, Esc |
 | `CortlandGroupBox`, `CortlandDivider` | A titled rounded box for related controls; a thin line |
+| `CortlandCard` | A rounded box that opens something when pressed, with a selected border |
 | `CortlandDisclosureGroup` | A title that shows or hides what is below it |
 | `CortlandReorderableList`, `CortlandDragHandle` | Rows put in order by dragging their handles |
 | `showCortlandActionSheet` | A few actions in a panel at the bottom, with Cancel |
