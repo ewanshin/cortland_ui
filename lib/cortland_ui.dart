@@ -1,17 +1,25 @@
 /// Flutter widgets with a Mac-like look.
 library;
 
+export 'src/action_sheet.dart';
 export 'src/activity_indicator.dart';
+export 'src/autocomplete.dart';
 export 'src/badge.dart';
 export 'src/bottom_sheet.dart';
 export 'src/button.dart';
 export 'src/checkbox.dart';
+export 'src/chip.dart';
 export 'src/combo_box.dart';
 export 'src/dialog.dart';
+export 'src/disclosure_group.dart';
+export 'src/divider.dart';
+export 'src/group_box.dart';
 export 'src/list.dart';
 export 'src/menu.dart';
 export 'src/menu_button.dart';
 export 'src/progress_bar.dart';
+export 'src/radio.dart';
+export 'src/reorderable_list.dart';
 export 'src/segmented_control.dart';
 export 'src/sidebar.dart';
 export 'src/surface.dart';

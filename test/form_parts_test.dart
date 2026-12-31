@@ -1,0 +1,398 @@
+import 'package:cortland_ui/cortland_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget app(Widget child, {bool dark = false, CortlandMetrics metrics = CortlandMetrics.desktop}) => CortlandTheme(
+  data: dark ? CortlandThemeData.dark(metrics: metrics) : CortlandThemeData.light(metrics: metrics),
+  child: CupertinoApp(home: CortlandSurface(child: child)),
+);
+
+Future<BuildContext> host(WidgetTester tester) async {
+  late BuildContext context;
+  await tester.pumpWidget(
+    app(
+      Builder(
+        builder: (c) {
+          context = c;
+          return const SizedBox.expand();
+        },
+      ),
+      metrics: CortlandMetrics.touch,
+    ),
+  );
+  return context;
+}
+
+void main() {
+  group('text field', () {
+    testWidgets('applies input formatters, several lines, alignment and the error border', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: SizedBox(
+              width: 200,
+              child: CortlandTextField(
+                controller: controller,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLines: 3,
+                textAlign: TextAlign.end,
+                invalid: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(CortlandTextField), '12ab3');
+      expect(controller.text, '123');
+      final field = tester.widget<CupertinoTextField>(find.byType(CupertinoTextField));
+      expect((field.maxLines, field.textAlign), (3, TextAlign.end));
+      final border = field.decoration!.border! as Border;
+      expect(border.top.color, CortlandThemeData.light().danger);
+    });
+
+    testWidgets('a read-only field reports taps and keeps its text', (tester) async {
+      var taps = 0;
+      final controller = TextEditingController(text: 'Fixed');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: SizedBox(
+              width: 200,
+              child: CortlandTextField(controller: controller, readOnly: true, onTap: () => taps++),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(CortlandTextField));
+      await tester.pump();
+      expect(taps, 1);
+      expect(controller.text, 'Fixed');
+    });
+  });
+
+  group('radio', () {
+    testWidgets('reports its value when pressed, by mouse or keyboard, and only if not picked', (tester) async {
+      final handle = tester.ensureSemantics();
+      String? picked = 'a';
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final v in ['a', 'b'])
+                  CortlandRadio<String>(
+                    value: v,
+                    groupValue: picked,
+                    onChanged: (value) => setState(() => picked = value),
+                    child: Text('Option $v'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text('Option a')),
+        isSemantics(
+          label: 'Option a',
+          isChecked: true,
+          hasCheckedState: true,
+          isInMutuallyExclusiveGroup: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      await tester.tap(find.text('Option b'));
+      await tester.pump();
+      expect(picked, 'b');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(picked, 'a');
+      handle.dispose();
+    });
+
+    testWidgets('does nothing when disabled', (tester) async {
+      await tester.pumpWidget(
+        app(const Center(child: CortlandRadio<int>(value: 1, groupValue: 0, onChanged: null, child: Text('One')))),
+      );
+      await tester.tap(find.text('One'));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('chip', () {
+    testWidgets('is pressed and removed separately, and announced as selected', (tester) async {
+      final handle = tester.ensureSemantics();
+      var presses = 0, deletes = 0;
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: CortlandChip(
+              label: const Text('Food'),
+              selected: true,
+              onPressed: () => presses++,
+              onDeleted: () => deletes++,
+              deleteLabel: 'Remove',
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Food'));
+      await tester.tap(find.bySemanticsLabel('Remove'));
+      expect((presses, deletes), (1, 1));
+      expect(
+        tester.getSemantics(find.text('Food')),
+        isSemantics(
+          label: 'Food',
+          isButton: true,
+          isSelected: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('works with the keyboard and does nothing when disabled', (tester) async {
+      var presses = 0;
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CortlandChip(label: const Text('On'), onPressed: () => presses++),
+                const CortlandChip(label: Text('Off'), onPressed: null),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.tap(find.text('Off'));
+      expect(presses, 1);
+    });
+  });
+
+  group('divider, group box and disclosure group', () {
+    testWidgets('the group box title is a header; the divider takes its space', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          const Center(
+            child: SizedBox(
+              width: 300,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CortlandGroupBox(title: Text('Amount'), child: Text('Body')),
+                  CortlandDivider(space: 9, key: Key('line')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSemantics(find.text('Amount')), isSemantics(label: 'Amount', isHeader: true));
+      expect(tester.getSize(find.byKey(const Key('line'))).height, 9);
+      handle.dispose();
+    });
+
+    testWidgets('the disclosure group opens and closes by mouse and keyboard, and reports it', (tester) async {
+      final handle = tester.ensureSemantics();
+      final changes = <bool>[];
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: SizedBox(
+              width: 300,
+              child: CortlandDisclosureGroup(
+                title: const Text('Hidden accounts'),
+                trailing: const Text('3'),
+                onExpansionChanged: changes.add,
+                child: const Text('Old wallet'),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Old wallet'), findsNothing);
+      expect(
+        tester.getSemantics(find.text('Hidden accounts')),
+        isSemantics(
+          label: 'Hidden accounts\n3',
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: false,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      await tester.tap(find.text('Hidden accounts'));
+      await tester.pump();
+      expect(find.text('Old wallet'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(find.text('Old wallet'), findsNothing);
+      expect(changes, [true, false]);
+      handle.dispose();
+    });
+  });
+
+  group('action sheet', () {
+    testWidgets('returns the picked action, skips a disabled one, and cancels with null', (tester) async {
+      final context = await host(tester);
+      final results = <String?>[];
+      List<CortlandSheetAction<String>> actions() => const [
+        CortlandSheetAction(value: 'edit', label: 'Edit', icon: Icon(CupertinoIcons.pencil)),
+        CortlandSheetAction(value: 'move', label: 'Move', enabled: false),
+        CortlandSheetAction(value: 'delete', label: 'Delete', destructive: true, key: Key('sheet_delete')),
+      ];
+      showCortlandActionSheet<String>(
+        context: context,
+        title: const Text('Transaction'),
+        actions: actions(),
+        cancelLabel: 'Cancel',
+      ).then(results.add);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Move'));
+      await tester.pumpAndSettle();
+      expect(find.text('Move'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sheet_delete')));
+      await tester.pumpAndSettle();
+      showCortlandActionSheet<String>(context: context, actions: actions(), cancelLabel: 'Cancel').then(results.add);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(results, ['delete', null]);
+    });
+
+    testWidgets('fits a phone in dark mode', (tester) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late BuildContext context;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox.expand();
+            },
+          ),
+          dark: true,
+          metrics: CortlandMetrics.touch,
+        ),
+      );
+      showCortlandActionSheet<int>(
+        context: context,
+        title: const Text('Pick a long title that wraps onto a second line on a small phone'),
+        message: const Text('And a message under it'),
+        actions: [for (var i = 0; i < 6; i++) CortlandSheetAction(value: i, label: 'Action $i')],
+        cancelLabel: 'Cancel',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('autocomplete', () {
+    const fruits = ['Apple', 'Apricot', 'Banana'];
+
+    Widget field(List<String> picks) => app(
+      Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 240,
+          child: CortlandAutocomplete<String>(
+            placeholder: 'Fruit',
+            optionsBuilder: (value) => value.text.isEmpty
+                ? const []
+                : fruits.where((f) => f.toLowerCase().startsWith(value.text.toLowerCase())),
+            onSelected: picks.add,
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('suggests matches below the field and picks one with a tap', (tester) async {
+      final picks = <String>[];
+      await tester.pumpWidget(field(picks));
+      await tester.enterText(find.byType(CortlandTextField), 'ap');
+      await tester.pump();
+      expect(find.text('Apple'), findsOneWidget);
+      expect(find.text('Banana'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Apple')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(CortlandTextField)).dy),
+      );
+      await tester.tap(find.text('Apricot'));
+      await tester.pump();
+      expect(picks, ['Apricot']);
+      expect(find.widgetWithText(CupertinoTextField, 'Apricot'), findsOneWidget);
+    });
+
+    testWidgets('picks with the arrow keys and Enter', (tester) async {
+      final picks = <String>[];
+      await tester.pumpWidget(field(picks));
+      await tester.enterText(find.byType(CortlandTextField), 'a');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(picks, ['Apricot']);
+    });
+  });
+
+  group('reorderable list', () {
+    testWidgets('moves a row dragged by its handle', (tester) async {
+      final rows = ['One', 'Two', 'Three'];
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => CortlandReorderableList(
+              onReorderItem: (from, to) => setState(() => rows.insert(to, rows.removeAt(from))),
+              children: [
+                for (final (index, row) in rows.indexed)
+                  SizedBox(
+                    key: ValueKey(row),
+                    height: 40,
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(row)),
+                        CortlandDragHandle(index: index, semanticLabel: 'Drag'),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final handle = find.descendant(of: find.byKey(const ValueKey('One')), matching: find.byType(CortlandDragHandle));
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await tester.pump();
+      for (var i = 0; i < 5; i++) {
+        await gesture.moveBy(const Offset(0, 22));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(rows, ['Two', 'Three', 'One']);
+    });
+  });
+}

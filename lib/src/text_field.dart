@@ -5,7 +5,8 @@ import 'glyphs.dart';
 import 'pressable.dart';
 import 'theme.dart';
 
-/// A single-line text field. Editing, input methods and selection come from [CupertinoTextField].
+/// A text field, one line unless [maxLines] says otherwise. Editing, input methods and selection come from
+/// [CupertinoTextField].
 class CortlandTextField extends StatefulWidget {
   const CortlandTextField({
     super.key,
@@ -22,6 +23,15 @@ class CortlandTextField extends StatefulWidget {
     this.autofillHints = const [],
     this.prefix,
     this.suffix,
+    this.inputFormatters,
+    this.maxLines = 1,
+    this.minLines,
+    this.textAlign = TextAlign.start,
+    this.style,
+    this.readOnly = false,
+    this.onTap,
+    this.invalid = false,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final TextEditingController? controller;
@@ -37,6 +47,21 @@ class CortlandTextField extends StatefulWidget {
   final Iterable<String> autofillHints;
   final Widget? prefix;
   final Widget? suffix;
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Null lets the field grow with its text.
+  final int? maxLines;
+  final int? minLines;
+  final TextAlign textAlign;
+
+  /// Merged over the theme's body text, such as for a larger amount.
+  final TextStyle? style;
+  final bool readOnly;
+  final GestureTapCallback? onTap;
+
+  /// Draws the border in the danger color, for a value the app rejected. The app shows why.
+  final bool invalid;
+  final TextCapitalization textCapitalization;
 
   @override
   State<CortlandTextField> createState() => _CortlandTextFieldState();
@@ -73,7 +98,7 @@ class _CortlandTextFieldState extends State<CortlandTextField> {
               focusNode: _node,
               placeholder: widget.placeholder,
               placeholderStyle: theme.body.copyWith(color: theme.secondaryText),
-              style: theme.body,
+              style: theme.body.merge(widget.style),
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
               obscureText: widget.obscureText,
@@ -89,6 +114,13 @@ class _CortlandTextFieldState extends State<CortlandTextField> {
               cursorWidth: 1.5,
               prefix: widget.prefix,
               suffix: widget.suffix,
+              inputFormatters: widget.inputFormatters,
+              maxLines: widget.maxLines,
+              minLines: widget.minLines,
+              textAlign: widget.textAlign,
+              readOnly: widget.readOnly,
+              onTap: widget.onTap,
+              textCapitalization: widget.textCapitalization,
               padding: EdgeInsets.symmetric(
                 horizontal: 8,
                 vertical: (metrics.controlHeight - metrics.fontSize * 1.3) / 2 - 1,
@@ -96,7 +128,7 @@ class _CortlandTextFieldState extends State<CortlandTextField> {
               decoration: BoxDecoration(
                 color: theme.brightness == Brightness.light ? theme.content : theme.window,
                 borderRadius: BorderRadius.circular(radius),
-                border: Border.all(color: theme.controlBorder),
+                border: Border.all(color: widget.invalid ? theme.danger : theme.controlBorder),
               ),
             ),
           ),

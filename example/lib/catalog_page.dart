@@ -22,6 +22,9 @@ class _CatalogPageState extends State<CatalogPage> {
   int? _file;
   final _open = {'Videos'};
   int _tab = 0;
+  String _size = 'Medium';
+  final _filters = {'Videos'};
+  final _order = ['Inbox', 'Drafts', 'Sent'];
   String _sort = 'Newest';
 
   static const _tree = [
@@ -230,6 +233,93 @@ class _CatalogPageState extends State<CatalogPage> {
           CortlandButton(onPressed: _ask, child: const Text('Dialog…')),
           CortlandButton(onPressed: _openSheet, child: const Text('Sheet…')),
           Text(_answer),
+        ]),
+        _group('Choices', [
+          for (final size in const ['Small', 'Medium', 'Large'])
+            CortlandRadio<String>(
+              value: size,
+              groupValue: _size,
+              onChanged: (value) => setState(() => _size = value),
+              child: Text(size),
+            ),
+          const CortlandRadio<String>(value: 'Huge', groupValue: null, onChanged: null, child: Text('Disabled')),
+          for (final kind in const ['Videos', 'Notes', 'Photos'])
+            CortlandChip(
+              label: Text(kind),
+              selected: _filters.contains(kind),
+              onPressed: () => setState(() => _filters.remove(kind) || _filters.add(kind)),
+            ),
+          CortlandChip(
+            label: const Text('Tag'),
+            icon: const Icon(CupertinoIcons.tag),
+            onPressed: _press,
+            onDeleted: _press,
+            deleteLabel: 'Remove',
+          ),
+          SizedBox(
+            width: 220,
+            child: CortlandAutocomplete<String>(
+              placeholder: 'City',
+              optionsBuilder: (value) => value.text.isEmpty
+                  ? const []
+                  : _cities.where((city) => city.toLowerCase().contains(value.text.toLowerCase())),
+              onSelected: (city) => setState(() => _city = city),
+            ),
+          ),
+          CortlandButton(
+            onPressed: () async {
+              final picked = await showCortlandActionSheet<String>(
+                context: context,
+                title: const Text('Message'),
+                actions: const [
+                  CortlandSheetAction(value: 'Replied', label: 'Reply', icon: Icon(CupertinoIcons.reply)),
+                  CortlandSheetAction(value: 'Deleted', label: 'Delete', destructive: true),
+                ],
+                cancelLabel: 'Cancel',
+              );
+              if (mounted && picked != null) setState(() => _answer = picked);
+            },
+            child: const Text('Action sheet…'),
+          ),
+        ]),
+        _group('Groups', [
+          SizedBox(
+            width: 300,
+            child: CortlandGroupBox(
+              title: const Text('Download'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CortlandCheckbox(
+                    value: _on,
+                    onChanged: (v) => setState(() => _on = v),
+                    child: const Text('Subtitles'),
+                  ),
+                  const CortlandDivider(space: 13),
+                  CortlandDisclosureGroup(
+                    title: const Text('Advanced'),
+                    trailing: const Text('2'),
+                    child: const Padding(padding: EdgeInsets.fromLTRB(26, 4, 8, 4), child: Text('Keep for 30 days')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 260,
+            child: CortlandReorderableList(
+              shrinkWrap: true,
+              onReorderItem: (from, to) => setState(() => _order.insert(to, _order.removeAt(from))),
+              children: [
+                for (final (index, name) in _order.indexed)
+                  CortlandListTile(
+                    key: ValueKey(name),
+                    title: Text(name),
+                    trailing: CortlandDragHandle(index: index, semanticLabel: 'Drag to reorder'),
+                  ),
+              ],
+            ),
+          ),
         ]),
         _group('Toolbar and tab bar', [
           SizedBox(

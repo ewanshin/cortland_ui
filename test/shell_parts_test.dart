@@ -118,6 +118,11 @@ void main() {
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
       handle.dispose();
     });
+
+    testWidgets('the badge keeps its own size when given more room', (tester) async {
+      await tester.pumpWidget(app(const Align(child: CortlandBadge(label: Text('7')))));
+      expect(tester.getSize(find.byType(CortlandBadge)).width, lessThan(40));
+    });
   });
 
   group('toast', () {

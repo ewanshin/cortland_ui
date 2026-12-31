@@ -68,6 +68,18 @@ void main() {
             await tester.sendKeyEvent(LogicalKeyboardKey.escape);
             await settle(tester);
           }
+          final page = find.ancestor(of: find.text('Widgets').last, matching: find.byType(Scrollable)).first;
+          await tester.scrollUntilVisible(find.text('Groups'), 300, scrollable: page);
+          await settle(tester);
+          await shoot(tester, '${name}_parts');
+          for (final button in ['Action sheet…', 'Bottom sheet…']) {
+            await tester.scrollUntilVisible(find.text(button), 300, scrollable: page);
+            await tester.tap(find.text(button));
+            await settle(tester);
+            await shoot(tester, '${name}_${button.split(' ').first.toLowerCase()}');
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            await settle(tester);
+          }
         }
         // Nothing overflows with touch sizes in a small window.
         await tester.tap(find.byType(CortlandSwitch).first);
