@@ -74,6 +74,46 @@ void main() {
     });
   });
 
+  group('icon button', () {
+    testWidgets('is announced by its tooltip, pressed by mouse and keyboard, and disabled without a callback', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var presses = 0;
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CortlandIconButton(icon: CupertinoIcons.trash, tooltip: 'Delete', onPressed: () => presses++),
+                const CortlandIconButton(icon: CupertinoIcons.pencil, tooltip: 'Edit', onPressed: null),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byIcon(CupertinoIcons.trash)),
+        isSemantics(
+          label: 'Delete',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      await tester.tap(find.byIcon(CupertinoIcons.trash));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.tap(find.byIcon(CupertinoIcons.pencil));
+      expect(presses, 2);
+      handle.dispose();
+    });
+  });
+
   group('radio', () {
     testWidgets('reports its value when pressed, by mouse or keyboard, and only if not picked', (tester) async {
       final handle = tester.ensureSemantics();

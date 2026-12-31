@@ -110,10 +110,7 @@ class _CatalogPageState extends State<CatalogPage> {
           CortlandButton.primary(onPressed: _press, child: const Text('Save')),
           CortlandButton(onPressed: _press, child: const Text('Cancel')),
           CortlandButton.destructive(onPressed: _press, child: const Text('Delete')),
-          CortlandButton.plain(
-            onPressed: _press,
-            child: const Icon(CupertinoIcons.share, semanticLabel: 'Share'),
-          ),
+          CortlandIconButton(icon: CupertinoIcons.share, tooltip: 'Share', onPressed: _press),
           const CortlandButton(onPressed: null, child: Text('Disabled')),
           const CortlandButton.primary(onPressed: null, child: Text('Disabled')),
         ]),

@@ -14,6 +14,7 @@ export 'src/dialog.dart';
 export 'src/disclosure_group.dart';
 export 'src/divider.dart';
 export 'src/group_box.dart';
+export 'src/icon_button.dart';
 export 'src/list.dart';
 export 'src/menu.dart';
 export 'src/menu_button.dart';
