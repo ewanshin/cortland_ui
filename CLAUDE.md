@@ -11,7 +11,7 @@ cortland_ui is a Flutter widget kit with a Mac-like look, shared by several apps
   San Francisco font files. Widgets start with `Cortland`.
 - **English** in code, comments, the sample and README.md. Keep README.ko.md in step with README.md.
 - **No text in the widgets**: labels come from the app, so that it can translate them.
-- **Nothing private** in files, commits or issues: the repository is to become public (issue #1).
+- **Nothing private** in files, commits or issues: the repository is public.
 - Apps use this package through a path, so renaming or removing something public breaks them. Say so when you do it.
 - Missing widgets belong here, not in a single app.
 
