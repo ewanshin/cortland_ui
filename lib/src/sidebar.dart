@@ -6,13 +6,16 @@ import 'theme.dart';
 
 /// The navigation area at the left of a window, made of [CortlandSidebarHeader]s and [CortlandSidebarItem]s.
 class CortlandSidebar extends StatelessWidget {
-  const CortlandSidebar({super.key, this.width = 210, this.top, required this.children});
+  const CortlandSidebar({super.key, this.width = 210, this.top, required this.children, this.bottom = const []});
 
   final double width;
 
   /// Stays at the top while [children] scroll. Usually a search field.
   final Widget? top;
   final List<Widget> children;
+
+  /// Stay at the bottom while [children] scroll. Usually the pages for connections and settings.
+  final List<Widget> bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +36,11 @@ class CortlandSidebar extends StatelessWidget {
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(10), children: children),
               ),
+              if (bottom.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bottom),
+                ),
             ],
           ),
         ),

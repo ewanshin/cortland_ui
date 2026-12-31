@@ -55,10 +55,10 @@ class _SampleAppState extends State<SampleApp> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CortlandSidebar(
+                bottom: [_item(SamplePage.settings, CupertinoIcons.gear, 'Settings')],
                 children: [
                   const CortlandSidebarHeader('Sample'),
                   _item(SamplePage.catalog, CupertinoIcons.square_grid_2x2, 'Widgets'),
-                  _item(SamplePage.settings, CupertinoIcons.gear, 'Settings'),
                   _item(SamplePage.accounts, CupertinoIcons.lock, 'Accounts'),
                 ],
               ),

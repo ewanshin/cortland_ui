@@ -200,4 +200,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Done'), findsNothing);
   });
+
+  testWidgets('the bottom of a sidebar stays while the rest scrolls', (tester) async {
+    var taps = 0;
+    CortlandSidebarItem item(String label) => CortlandSidebarItem(label: label, selected: false, onTap: () => taps++);
+    await tester.pumpWidget(
+      app(CortlandSidebar(bottom: [item('Settings')], children: [for (var i = 0; i < 60; i++) item('Item $i')])),
+    );
+    final at = tester.getRect(find.text('Settings'));
+    expect(at.bottom, lessThan(600));
+    await tester.drag(find.text('Item 3'), const Offset(0, -400), kind: PointerDeviceKind.touch);
+    await tester.pumpAndSettle();
+    expect(find.text('Item 0'), findsNothing);
+    expect(tester.getRect(find.text('Settings')), at);
+    await tester.tap(find.text('Settings'));
+    expect(taps, 1);
+  });
 }

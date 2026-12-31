@@ -159,8 +159,15 @@ class _Panel extends StatelessWidget {
                       child: DefaultTextStyle(style: theme.heading, child: title!),
                     ),
                   ),
+                // Half of the space stays when the content scrolls.
                 Flexible(
-                  child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 16), child: child),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      child: child,
+                    ),
+                  ),
                 ),
                 if (actions.isNotEmpty)
                   Padding(
