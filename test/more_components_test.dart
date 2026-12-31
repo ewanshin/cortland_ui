@@ -53,6 +53,23 @@ void main() {
       expect(changes, ['A', 'Longer', 'A']);
     });
 
+    testWidgets('gives segments the keys it is given', (tester) async {
+      final changes = <String>[];
+      await tester.pumpWidget(
+        app(
+          CortlandSegmentedControl<String>(
+            value: 'A',
+            items: const ['A', 'B'],
+            itemLabel: (item) => item,
+            itemKey: (item) => Key('seg_$item'),
+            onChanged: changes.add,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('seg_B')));
+      expect(changes, ['B']);
+    });
+
     testWidgets('does nothing when disabled', (tester) async {
       final changes = <String>[];
       await tester.pumpWidget(app(control(changes, enabled: false)));

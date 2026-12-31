@@ -16,6 +16,7 @@ class CortlandSegmentedControl<T> extends StatefulWidget {
     required this.itemLabel,
     required this.onChanged,
     this.focusNode,
+    this.itemKey,
   });
 
   /// Nothing is selected when null or not in [items].
@@ -24,6 +25,9 @@ class CortlandSegmentedControl<T> extends StatefulWidget {
   final String Function(T item) itemLabel;
   final ValueChanged<T>? onChanged;
   final FocusNode? focusNode;
+
+  /// Gives each segment a key, for tests.
+  final Key? Function(T item)? itemKey;
 
   @override
   State<CortlandSegmentedControl<T>> createState() => _CortlandSegmentedControlState<T>();
@@ -88,6 +92,7 @@ class _CortlandSegmentedControlState<T> extends State<CortlandSegmentedControl<T
     final fill = theme.brightness == Brightness.dark ? theme.controlPressed : theme.control;
     final onTap = _enabled ? () => _pick(item) : null;
     return MergeSemantics(
+      key: widget.itemKey?.call(item),
       child: Semantics(
         inMutuallyExclusiveGroup: true,
         checked: selected,
