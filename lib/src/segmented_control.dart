@@ -88,8 +88,8 @@ class _CortlandSegmentedControlState<T> extends State<CortlandSegmentedControl<T
 
   Widget _segment(CortlandThemeData theme, T item) {
     final selected = item == widget.value;
-    // The dark control color is too close to the track.
-    final fill = theme.brightness == Brightness.dark ? theme.controlPressed : theme.control;
+    // In dark mode the control colors are too close to the track to show which segment is picked.
+    final fill = _segmentFill(theme);
     final onTap = _enabled ? () => _pick(item) : null;
     return MergeSemantics(
       key: widget.itemKey?.call(item),
@@ -128,3 +128,7 @@ class _CortlandSegmentedControlState<T> extends State<CortlandSegmentedControl<T
     );
   }
 }
+
+/// The color of the picked segment. Dark mode lightens it, so that it stands out from the track.
+Color _segmentFill(CortlandThemeData theme) =>
+    theme.brightness == Brightness.dark ? Color.lerp(theme.controlPressed, theme.text, 0.12)! : theme.control;

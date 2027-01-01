@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:cortland_ui/cortland_ui.dart';
+import 'package:cortland_ui/src/contrast.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,31 @@ void main() {
       await tester.pumpWidget(app(control(changes, enabled: false)));
       await tester.tap(find.text('A'));
       expect(changes, isEmpty);
+    });
+
+    testWidgets('the picked segment stands out from the track, and its label stays readable', (tester) async {
+      for (final theme in [CortlandThemeData.light(), CortlandThemeData.dark()]) {
+        await tester.pumpWidget(
+          CortlandTheme(
+            data: theme,
+            child: CupertinoApp(
+              home: CortlandSurface(
+                child: Center(child: control([], value: 'A')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final picked = tester.widget<AnimatedContainer>(
+          find.ancestor(of: find.text('A'), matching: find.byType(AnimatedContainer)),
+        );
+        final fill = (picked.decoration! as BoxDecoration).color!;
+        final track = Color.alphaBlend(theme.selection, theme.content);
+        // Light mode also has a white segment with a shadow, dark mode only the color.
+        final needed = theme.brightness == Brightness.dark ? 1.6 : 1.2;
+        expect(contrastRatio(fill, track), greaterThan(needed), reason: '${theme.brightness}');
+        expect(contrastRatio(fill, theme.text), greaterThan(4.5), reason: '${theme.brightness}');
+      }
     });
 
     testWidgets('has equal segments, in its own width and in a given one', (tester) async {
