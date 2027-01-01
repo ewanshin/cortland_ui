@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'badge.dart';
 import 'pressable.dart';
 import 'theme.dart';
+import 'toast.dart';
 
 /// A page of a [CortlandTabBar].
 class CortlandTabItem {
@@ -37,20 +38,22 @@ class CortlandTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CortlandTheme.of(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.menu,
-        border: Border(top: BorderSide(color: theme.separator)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(top: 6, bottom: bottom > 0 ? bottom : 6),
-        child: Row(
-          children: [
-            for (final (index, item) in items.indexed)
-              Expanded(
-                child: _Tab(item: item, selected: index == selected, onPressed: _tap(index)),
-              ),
-          ],
+    return CortlandToastClearance(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.menu,
+          border: Border(top: BorderSide(color: theme.separator)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(top: 6, bottom: bottom > 0 ? bottom : 6),
+          child: Row(
+            children: [
+              for (final (index, item) in items.indexed)
+                Expanded(
+                  child: _Tab(item: item, selected: index == selected, onPressed: _tap(index)),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -94,9 +94,10 @@ CortlandComboBox<int>(
 | `showCortlandBottomSheet` | 휴대폰처럼 아래에서 올라오는 창. Esc, 위쪽 누르기, 아래로 밀기로 닫기 |
 | `showCortlandToast` | 화면 아래에 잠깐 떴다 사라지는 알림. 되돌리기 같은 버튼 하나를 붙일 수 있음 |
 | `CortlandToastHost` | 앱 화면들 위(예: `builder`)에 두면 알림이 나중에 열리거나 닫히는 화면에 가려지지 않음. `CortlandToastHost.of(context)`로 띄우고 내림 |
+| `CortlandToastClearance` | 창 아래쪽 막대·패널 위로 알림을 올려 띄움. `CortlandTabBar`와 `showCortlandBottomSheet`는 이미 씀 |
 | `CortlandToolbar`, `CortlandBackButton` | 화면 위 막대: 뒤로, 제목, 부제목, 버튼 |
 | `CortlandTabBar`, `CortlandTabItem` | 휴대폰 화면 아래의 페이지 탭. 배지를 붙일 수 있음 |
-| `CortlandBadge`, `CortlandActivityIndicator` | 작은 빨간 숫자, 불러오는 중에 도는 표시 |
+| `CortlandBadge`, `CortlandActivityIndicator` | 작은 빨간 숫자(밝은 색에서는 글자가 어두움), 불러오는 중에 도는 표시 |
 | `CortlandSidebar`, `CortlandSidebarHeader`, `CortlandSidebarItem` | 왼쪽 메뉴 |
 | `CortlandTheme`, `CortlandThemeData`, `CortlandMetrics` | 색, 글꼴, 크기(`desktop`, `touch`) |
 

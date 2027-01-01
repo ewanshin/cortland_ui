@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'surface.dart';
 import 'theme.dart';
+import 'toast.dart';
 
 /// Slides a panel up from the bottom of the screen, as on a phone. Closes with Esc, a tap above it, or a
 /// downward swipe, and then completes with null.
@@ -71,50 +72,54 @@ class _BottomSheetState extends State<_BottomSheet> {
                     child: Semantics(
                       scopesRoute: true,
                       explicitChildNodes: true,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.vertical(top: radius),
-                            boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24)],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.vertical(top: radius),
-                            child: CortlandSurface(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onVerticalDragUpdate: widget.dismissible
-                                        ? (d) => setState(() => _drag = (_drag + d.delta.dy).clamp(0, double.infinity))
-                                        : null,
-                                    onVerticalDragEnd: widget.dismissible
-                                        ? (d) {
-                                            if (_drag > 80 || d.primaryVelocity! > 700) {
-                                              _close();
-                                            } else {
-                                              setState(() => _drag = 0);
+                      child: CortlandToastClearance(
+                        aboveKeyboard: true,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 640),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.vertical(top: radius),
+                              boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24)],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.vertical(top: radius),
+                              child: CortlandSurface(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onVerticalDragUpdate: widget.dismissible
+                                          ? (d) =>
+                                                setState(() => _drag = (_drag + d.delta.dy).clamp(0, double.infinity))
+                                          : null,
+                                      onVerticalDragEnd: widget.dismissible
+                                          ? (d) {
+                                              if (_drag > 80 || d.primaryVelocity! > 700) {
+                                                _close();
+                                              } else {
+                                                setState(() => _drag = 0);
+                                              }
                                             }
-                                          }
-                                        : null,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 8),
-                                      child: Center(
-                                        child: Container(
-                                          width: 36,
-                                          height: 5,
-                                          decoration: BoxDecoration(
-                                            color: theme.controlBorder,
-                                            borderRadius: BorderRadius.circular(3),
+                                          : null,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 8),
+                                        child: Center(
+                                          child: Container(
+                                            width: 36,
+                                            height: 5,
+                                            decoration: BoxDecoration(
+                                              color: theme.controlBorder,
+                                              borderRadius: BorderRadius.circular(3),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  Flexible(child: SafeArea(top: false, child: widget.builder(context))),
-                                ],
+                                    Flexible(child: SafeArea(top: false, child: widget.builder(context))),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

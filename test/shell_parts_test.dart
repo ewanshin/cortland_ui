@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:cortland_ui/cortland_ui.dart';
 import 'package:flutter/gestures.dart';
@@ -122,6 +125,24 @@ void main() {
     testWidgets('the badge keeps its own size when given more room', (tester) async {
       await tester.pumpWidget(app(const Align(child: CortlandBadge(label: Text('7')))));
       expect(tester.getSize(find.byType(CortlandBadge)).width, lessThan(40));
+    });
+
+    testWidgets('the badge label and icon stay readable on a light color', (tester) async {
+      const light = Color(0xFFA9A9B0);
+      await tester.pumpWidget(
+        app(
+          const Align(
+            child: CortlandBadge(
+              color: light,
+              label: Row(mainAxisSize: MainAxisSize.min, children: [Icon(CupertinoIcons.check_mark), Text('Done')]),
+            ),
+          ),
+        ),
+      );
+      final text = DefaultTextStyle.of(tester.element(find.text('Done'))).style.color!;
+      final icon = IconTheme.of(tester.element(find.byType(Icon))).color!;
+      expect(_contrast(text, light), greaterThanOrEqualTo(4.5));
+      expect(_contrast(icon, light), greaterThanOrEqualTo(4.5));
     });
   });
 
@@ -264,6 +285,75 @@ void main() {
       await tester.pump();
       expect(find.text('Saved'), findsNothing);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    Widget hostApp(GlobalKey<NavigatorState> nav, Widget home, {bool dark = false}) => CortlandTheme(
+      data: dark
+          ? CortlandThemeData.dark(metrics: CortlandMetrics.touch)
+          : CortlandThemeData.light(metrics: CortlandMetrics.touch),
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(390, 844), padding: EdgeInsets.only(bottom: 34)),
+        child: CupertinoApp(
+          navigatorKey: nav,
+          builder: (context, child) => CortlandToastHost(child: child!),
+          home: CortlandSurface(child: home),
+        ),
+      ),
+    );
+
+    Rect toastRect(WidgetTester tester) =>
+        tester.getRect(find.ancestor(of: find.text('Saved'), matching: find.byType(Container)).first);
+
+    testWidgets('with a host, a toast sits above a tab bar', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        hostApp(
+          nav,
+          Column(
+            children: [
+              const Expanded(child: SizedBox.expand()),
+              CortlandTabBar(key: const Key('tabs'), items: _tabs, selected: 0, onSelected: (_) {}),
+            ],
+          ),
+        ),
+      );
+      showCortlandToast(nav.currentContext!, message: 'Saved');
+      await tester.pump();
+      expect(toastRect(tester).bottom, lessThanOrEqualTo(tester.getRect(find.byKey(const Key('tabs'))).top));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('with a host, a toast sits above an open bottom sheet', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(hostApp(nav, const SizedBox.expand()));
+      unawaited(
+        showCortlandBottomSheet<void>(
+          context: nav.currentContext!,
+          builder: (_) => const SizedBox(key: Key('sheet_body'), height: 200),
+        ),
+      );
+      await tester.pumpAndSettle();
+      showCortlandToast(nav.currentContext!, message: 'Saved');
+      await tester.pump();
+      final sheetTop = tester.getRect(find.byKey(const Key('sheet_body'))).top;
+      expect(toastRect(tester).bottom, lessThanOrEqualTo(sheetTop));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the action is readable on the toast in both modes', (tester) async {
+      for (final dark in [false, true]) {
+        final nav = GlobalKey<NavigatorState>();
+        await tester.pumpWidget(hostApp(nav, const SizedBox.expand(), dark: dark));
+        showCortlandToast(nav.currentContext!, message: 'Saved', actionLabel: 'Edit', onAction: () {});
+        await tester.pump();
+        final box = tester.widget<Container>(
+          find.ancestor(of: find.text('Saved'), matching: find.byType(Container)).first,
+        );
+        final background = (box.decoration! as BoxDecoration).color!;
+        final label = tester.widget<Text>(find.text('Edit')).style!.color!;
+        expect(_contrast(label, background), greaterThanOrEqualTo(4.5), reason: dark ? 'dark' : 'light');
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('leaves no timer when the window goes away', (tester) async {
@@ -462,4 +552,14 @@ void main() {
       expect(find.text('Busy'), findsOneWidget);
     });
   });
+}
+
+double _luminance(Color c) {
+  double channel(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+}
+
+double _contrast(Color a, Color b) {
+  final (x, y) = (_luminance(a), _luminance(b));
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }
