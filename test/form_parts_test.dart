@@ -49,8 +49,13 @@ void main() {
       expect(controller.text, '123');
       final field = tester.widget<CupertinoTextField>(find.byType(CupertinoTextField));
       expect((field.maxLines, field.textAlign), (3, TextAlign.end));
-      final border = field.decoration!.border! as Border;
-      expect(border.top.color, CortlandThemeData.light().danger);
+      final borders = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(of: find.byType(CortlandTextField), matching: find.byType(DecoratedBox)),
+          )
+          .map((box) => (box.decoration as BoxDecoration).border)
+          .whereType<Border>();
+      expect(borders.map((border) => border.top.color), contains(CortlandThemeData.light().danger));
     });
 
     testWidgets('a read-only field reports taps and keeps its text', (tester) async {
@@ -86,8 +91,12 @@ void main() {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CortlandIconButton(icon: CupertinoIcons.trash, tooltip: 'Delete', onPressed: () => presses++),
-                const CortlandIconButton(icon: CupertinoIcons.pencil, tooltip: 'Edit', onPressed: null),
+                CortlandIconButton(
+                  icon: const Icon(CupertinoIcons.trash),
+                  tooltip: 'Delete',
+                  onPressed: () => presses++,
+                ),
+                const CortlandIconButton(icon: Icon(CupertinoIcons.pencil), tooltip: 'Edit', onPressed: null),
               ],
             ),
           ),
@@ -96,7 +105,8 @@ void main() {
       expect(
         tester.getSemantics(find.byIcon(CupertinoIcons.trash)),
         isSemantics(
-          label: 'Delete',
+          label: '',
+          tooltip: 'Delete',
           isButton: true,
           hasEnabledState: true,
           isEnabled: true,

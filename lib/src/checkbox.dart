@@ -53,7 +53,7 @@ class CortlandCheckbox extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: metrics.controlHeight, minWidth: metrics.controlHeight),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: child == null ? MainAxisAlignment.center : MainAxisAlignment.start,
                   children: [
                     FocusRing(
                       visible: state.focused,

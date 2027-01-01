@@ -21,6 +21,8 @@ class _CatalogPageState extends State<CatalogPage> {
   String _mode = 'Normal';
   final _picked = {'Movie'};
   String _answer = '';
+  double _length = 20;
+  bool _sync = true;
   int? _file;
   final _open = {'Videos'};
   int _tab = 0;
@@ -112,7 +114,7 @@ class _CatalogPageState extends State<CatalogPage> {
           CortlandButton.primary(onPressed: _press, child: const Text('Save')),
           CortlandButton(onPressed: _press, child: const Text('Cancel')),
           CortlandButton.destructive(onPressed: _press, child: const Text('Delete')),
-          CortlandIconButton(icon: CupertinoIcons.share, tooltip: 'Share', onPressed: _press),
+          CortlandIconButton(icon: const Icon(CupertinoIcons.share), tooltip: 'Share', onPressed: _press),
           const CortlandButton(onPressed: null, child: Text('Disabled')),
           const CortlandButton.primary(onPressed: null, child: Text('Disabled')),
         ]),
@@ -196,6 +198,51 @@ class _CatalogPageState extends State<CatalogPage> {
           ),
           SizedBox(width: 220, child: CortlandTextField(placeholder: 'Disabled', enabled: false)),
         ]),
+        _group('Text fields with a label', const [
+          SizedBox(
+            width: 220,
+            child: CortlandTextField(label: 'Name', helperText: 'As on the card'),
+          ),
+          SizedBox(
+            width: 220,
+            child: CortlandTextField(label: 'Website', errorText: 'This is not an address'),
+          ),
+          SizedBox(width: 220, child: CortlandTextField(label: 'Notes', minLines: 2, maxLines: 6)),
+        ]),
+        _group('Slider', [
+          SizedBox(
+            width: 220,
+            child: CortlandSlider(
+              semanticLabel: 'Length',
+              value: _length,
+              min: 8,
+              max: 64,
+              divisions: 56,
+              onChanged: (value) => setState(() => _length = value),
+            ),
+          ),
+          Text('${_length.round()}'),
+        ]),
+        _group('Icon buttons and messages', [
+          CortlandIconButton(icon: const Icon(CupertinoIcons.add), tooltip: 'Add', onPressed: _press),
+          CortlandMenuButton<String>(
+            icon: const Icon(CupertinoIcons.ellipsis),
+            tooltip: 'More',
+            items: const [
+              CortlandMenuItem(value: 'Renamed', label: 'Rename…'),
+              CortlandMenuDivider(),
+              CortlandMenuItem(value: 'Deleted', label: 'Delete', destructive: true),
+            ],
+            onSelected: (value) => setState(() => _answer = value),
+          ),
+          CortlandButton(
+            icon: const Icon(CupertinoIcons.doc_on_doc),
+            onPressed: () =>
+                CortlandMessages.of(context)
+                    .show('Copied', actionLabel: 'Undo', onAction: () => setState(() => _answer = 'Undone')),
+            child: const Text('Copy'),
+          ),
+        ]),
         _group('Segmented control', [
           CortlandSegmentedControl<String>(
             value: _mode,
@@ -231,6 +278,7 @@ class _CatalogPageState extends State<CatalogPage> {
         _group('Progress bars', const [
           SizedBox(width: 220, child: CortlandProgressBar(value: 0.45, semanticLabel: 'Known progress')),
           SizedBox(width: 220, child: CortlandProgressBar(semanticLabel: 'Unknown progress')),
+          CortlandProgressRing(value: 0.3, semanticLabel: 'Time left'),
         ]),
         _group('Tooltip, dialog and sheet', [
           CortlandTooltip(
@@ -432,6 +480,18 @@ class _CatalogPageState extends State<CatalogPage> {
                     selected: _row == index,
                     onTap: () => setState(() => _row = index),
                   ),
+                const SizedBox(height: 10),
+                const CortlandDivider(),
+                CortlandSwitchTile(
+                  title: const Text('Synchronize'),
+                  subtitle: const Text('Also over mobile data'),
+                  value: _sync,
+                  onChanged: (value) => setState(() => _sync = value),
+                ),
+                const CortlandExpander(
+                  title: Text('What is new'),
+                  child: Padding(padding: EdgeInsets.all(12), child: Text('A title that shows and hides more.')),
+                ),
               ],
             ),
           ),

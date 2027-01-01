@@ -239,7 +239,7 @@ class _MenuState<T> extends State<_Menu<T>> {
             child: Opacity(
               opacity: item.enabled ? 1 : 0.4,
               child: Container(
-                height: theme.metrics.controlHeight,
+                constraints: BoxConstraints(minHeight: theme.metrics.controlHeight),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   color: highlighted ? theme.accent : null,

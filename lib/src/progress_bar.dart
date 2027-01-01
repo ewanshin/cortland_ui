@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
@@ -92,5 +94,49 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter oldDelegate) =>
+      value != oldDelegate.value || track != oldDelegate.track || fill != oldDelegate.fill;
+}
+
+/// A small ring that shows how much is left or done.
+class CortlandProgressRing extends StatelessWidget {
+  const CortlandProgressRing({super.key, required this.value, this.size = 18, this.semanticLabel});
+
+  /// From 0 to 1.
+  final double value;
+  final double size;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CortlandTheme.of(context);
+    final share = value.clamp(0.0, 1.0);
+    return Semantics(
+      label: semanticLabel,
+      value: '${(share * 100).round()}%',
+      child: CustomPaint(size: Size.square(size), painter: _RingPainter(share, theme.switchOff, theme.accent)),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.value, this.track, this.fill);
+
+  final double value;
+  final Color track;
+  final Color fill;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final width = size.width / 6;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    final box = (Offset.zero & size).deflate(width / 2);
+    canvas.drawArc(box, 0, 2 * math.pi, false, paint..color = track);
+    canvas.drawArc(box, -math.pi / 2, value * 2 * math.pi, false, paint..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) =>
       value != oldDelegate.value || track != oldDelegate.track || fill != oldDelegate.fill;
 }

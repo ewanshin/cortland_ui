@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'pressable.dart';
+import 'switch.dart';
 import 'theme.dart';
 
 /// A row of a list. Filled with the accent color when [selected].
@@ -153,4 +154,34 @@ class CortlandListSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A row with a switch, for settings. A press anywhere on the row toggles it. Disabled when [onChanged] is null.
+class CortlandSwitchTile extends StatelessWidget {
+  const CortlandSwitchTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Widget title;
+  final Widget? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      child: CortlandListTile(
+        title: title,
+        subtitle: subtitle,
+        trailing: CortlandSwitch(value: value, onChanged: onChanged),
+      ),
+    ),
+  );
 }

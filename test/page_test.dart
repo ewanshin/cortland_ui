@@ -1,0 +1,105 @@
+import 'package:cortland_ui/cortland_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Future<void> pump(WidgetTester tester, {bool open = false, VoidCallback? onClosed}) => tester.pumpWidget(
+    CortlandTheme(
+      data: CortlandThemeData.light(metrics: CortlandMetrics.touch),
+      child: CupertinoApp(
+        home: CortlandPage(
+          topBar: const CortlandTopBar(title: Text('Items')),
+          drawer: const Text('Folders'),
+          drawerOpen: open,
+          onDrawerClosed: onClosed,
+          child: const Align(alignment: Alignment.bottomLeft, child: Text('Last')),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('leaves room for the notch, the keyboard and the bar', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 800)
+      ..padding = const FakeViewPadding(top: 50, bottom: 30)
+      ..viewPadding = const FakeViewPadding(top: 50, bottom: 30);
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    expect(tester.getRect(find.text('Items')).top, greaterThan(50));
+    expect(tester.getRect(find.text('Last')).bottom, 770);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pump();
+    expect(tester.getRect(find.text('Last')).bottom, 500);
+  });
+
+  testWidgets('the title is in the middle, and the actions are at the end', (tester) async {
+    await tester.pumpWidget(
+      CortlandTheme(
+        data: CortlandThemeData.light(metrics: CortlandMetrics.touch),
+        child: CupertinoApp(
+          home: CortlandPage(
+            topBar: CortlandTopBar(
+              title: const Text('Items'),
+              actions: [CortlandIconButton(icon: const Icon(CupertinoIcons.lock), tooltip: 'Lock', onPressed: () {})],
+            ),
+            child: const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    final page = tester.getRect(find.byType(CortlandPage));
+    expect(tester.getCenter(find.text('Items')).dx, moreOrLessEquals(page.center.dx, epsilon: 1));
+    expect(tester.getRect(find.byType(CortlandIconButton)).right, page.right - 8);
+  });
+
+  testWidgets('drawer opens, and closes by a tap beside it or a drag', (tester) async {
+    var closed = 0;
+    await pump(tester, onClosed: () => closed++);
+    expect(find.text('Folders'), findsNothing);
+    await pump(tester, open: true, onClosed: () => closed++);
+    await tester.pumpAndSettle();
+    expect(find.text('Folders'), findsOneWidget);
+    await tester.tapAt(tester.getRect(find.byType(CortlandPage)).centerRight - const Offset(5, 0));
+    expect(closed, 1);
+    await tester.drag(find.text('Folders'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(closed, 2);
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Folders'), findsNothing);
+  });
+
+  testWidgets('drawer opens by a swipe from the edge, and stays after a slip', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var isOpen = false;
+    await tester.pumpWidget(
+      CortlandTheme(
+        data: CortlandThemeData.light(metrics: CortlandMetrics.touch),
+        child: CupertinoApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => CortlandPage(
+              drawer: const Text('Folders'),
+              drawerOpen: isOpen,
+              drawerCloseLabel: 'Close',
+              onDrawerOpened: () => setState(() => isOpen = true),
+              onDrawerClosed: () => setState(() => isOpen = false),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.dragFrom(const Offset(5, 300), const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(isOpen, isTrue);
+    await tester.dragFrom(const Offset(60, 300), const Offset(25, 0));
+    await tester.pumpAndSettle();
+    expect(isOpen, isTrue);
+    expect(find.bySemanticsLabel('Close'), findsOneWidget);
+    tester.semantics.tap(find.semantics.byLabel('Close'));
+    await tester.pumpAndSettle();
+    expect(isOpen, isFalse);
+    semantics.dispose();
+  });
+}

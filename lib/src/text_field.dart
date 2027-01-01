@@ -12,7 +12,10 @@ class CortlandTextField extends StatefulWidget {
     super.key,
     this.controller,
     this.focusNode,
+    this.label,
     this.placeholder,
+    this.helperText,
+    this.errorText,
     this.onChanged,
     this.onSubmitted,
     this.obscureText = false,
@@ -21,11 +24,13 @@ class CortlandTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.autofillHints = const [],
+    this.autocorrect,
+    this.minLines,
+    this.maxLines = 1,
+    this.contextMenuBuilder,
     this.prefix,
     this.suffix,
     this.inputFormatters,
-    this.maxLines = 1,
-    this.minLines,
     this.textAlign = TextAlign.start,
     this.style,
     this.readOnly = false,
@@ -36,7 +41,14 @@ class CortlandTextField extends StatefulWidget {
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
+
+  /// The name of the field, shown above it.
+  final String? label;
   final String? placeholder;
+
+  /// Shown below the field, unless there is an [errorText].
+  final String? helperText;
+  final String? errorText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool obscureText;
@@ -45,13 +57,20 @@ class CortlandTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Iterable<String> autofillHints;
+
+  /// Whether the system may correct and suggest words. Defaults to true, and to false for hidden text.
+  /// Set it to false for a password that is shown.
+  final bool? autocorrect;
+  final int? minLines;
+
+  /// With null the field grows with its text.
+  final int? maxLines;
+
+  /// Defaults to the menu of the platform.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
   final Widget? prefix;
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
-
-  /// Null lets the field grow with its text.
-  final int? maxLines;
-  final int? minLines;
   final TextAlign textAlign;
 
   /// Merged over the theme's body text, such as for a larger amount.
@@ -59,7 +78,7 @@ class CortlandTextField extends StatefulWidget {
   final bool readOnly;
   final GestureTapCallback? onTap;
 
-  /// Draws the border in the danger color, for a value the app rejected. The app shows why.
+  /// Draws the border in the danger color, for a value the app rejected. With [errorText] it always is.
   final bool invalid;
   final TextCapitalization textCapitalization;
 
@@ -82,60 +101,122 @@ class _CortlandTextFieldState extends State<CortlandTextField> {
     final theme = CortlandTheme.of(context);
     final metrics = theme.metrics;
     final radius = metrics.controlRadius;
-    return Opacity(
+    final corrects = widget.autocorrect ?? !widget.obscureText;
+    final hasError = widget.invalid || widget.errorText != null;
+    final field = Opacity(
       opacity: widget.enabled ? 1 : 0.5,
       child: ListenableBuilder(
         listenable: _node,
-        builder: (context, child) =>
-            FocusRing(visible: _node.hasFocus, color: theme.accent, radius: radius, child: child!),
+        builder: (context, child) => FocusRing(
+          visible: _node.hasFocus,
+          color: hasError ? theme.danger : theme.accent,
+          radius: radius,
+          child: child!,
+        ),
         child: DefaultSelectionStyle(
           cursorColor: theme.accent,
           selectionColor: theme.accent.withValues(alpha: 0.3),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: metrics.controlHeight),
-            child: CupertinoTextField(
-              controller: widget.controller,
-              focusNode: _node,
-              placeholder: widget.placeholder,
-              placeholderStyle: theme.body.copyWith(color: theme.secondaryText),
-              style: theme.body.merge(widget.style),
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              obscureText: widget.obscureText,
-              autocorrect: !widget.obscureText,
-              enableSuggestions: !widget.obscureText,
-              enabled: widget.enabled,
-              autofocus: widget.autofocus,
-              keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
-              autofillHints: widget.autofillHints,
-              keyboardAppearance: theme.brightness,
-              cursorColor: theme.accent,
-              cursorWidth: 1.5,
-              prefix: widget.prefix,
-              suffix: widget.suffix,
-              inputFormatters: widget.inputFormatters,
-              maxLines: widget.maxLines,
-              minLines: widget.minLines,
-              textAlign: widget.textAlign,
-              readOnly: widget.readOnly,
-              onTap: widget.onTap,
-              textCapitalization: widget.textCapitalization,
-              padding: EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: (metrics.controlHeight - metrics.fontSize * 1.3) / 2 - 1,
-              ),
-              decoration: BoxDecoration(
-                color: theme.brightness == Brightness.light ? theme.content : theme.window,
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(color: widget.invalid ? theme.danger : theme.controlBorder),
+            // The prefix and suffix stay outside of the inner field, so that screen readers find their buttons.
+            // A click on them must not take the focus.
+            child: TextFieldTapRegion(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.brightness == Brightness.light ? theme.content : theme.window,
+                  borderRadius: BorderRadius.circular(radius),
+                  border: Border.all(color: hasError ? theme.danger : theme.controlBorder),
+                ),
+                child: Row(
+                  children: [
+                    ?widget.prefix,
+                    Expanded(
+                      child: MergeSemantics(
+                        child: Semantics(
+                          label: widget.label,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: metrics.controlHeight),
+                            child: CupertinoTextField(
+                              controller: widget.controller,
+                              focusNode: _node,
+                              placeholder: widget.placeholder,
+                              placeholderStyle: theme.body.copyWith(color: theme.secondaryText),
+                              style: theme.body.merge(widget.style),
+                              onChanged: widget.onChanged,
+                              onSubmitted: widget.onSubmitted,
+                              obscureText: widget.obscureText,
+                              autocorrect: corrects,
+                              enableSuggestions: corrects,
+                              minLines: widget.minLines,
+                              maxLines: widget.maxLines,
+                              inputFormatters: widget.inputFormatters,
+                              textAlign: widget.textAlign,
+                              readOnly: widget.readOnly,
+                              onTap: widget.onTap,
+                              textCapitalization: widget.textCapitalization,
+                              contextMenuBuilder: widget.contextMenuBuilder ?? _platformMenu,
+                              enabled: widget.enabled,
+                              autofocus: widget.autofocus,
+                              keyboardType: widget.keyboardType,
+                              textInputAction: widget.textInputAction,
+                              autofillHints: widget.autofillHints,
+                              keyboardAppearance: theme.brightness,
+                              cursorColor: theme.accent,
+                              cursorWidth: 1.5,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: (metrics.controlHeight - metrics.fontSize * 1.3) / 2,
+                              ),
+                              decoration: const BoxDecoration(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    ?widget.suffix,
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+    final below = widget.errorText ?? widget.helperText;
+    if (widget.label == null && below == null) return field;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.label case final label?)
+          ExcludeSemantics(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.enabled ? _node.requestFocus : null,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 2, bottom: 4),
+                child: Text(label, style: theme.small.copyWith(fontWeight: FontWeight.w500)),
+              ),
+            ),
+          ),
+        field,
+        if (below != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 2, top: 4),
+            child: Semantics(
+              liveRegion: widget.errorText != null,
+              child: Text(
+                below,
+                style: widget.errorText != null ? theme.small.copyWith(color: theme.danger) : theme.small,
+              ),
+            ),
+          ),
+      ],
+    );
   }
+
+  static Widget _platformMenu(BuildContext context, EditableTextState state) =>
+      CupertinoAdaptiveTextSelectionToolbar.editableText(editableTextState: state);
 }
 
 /// A search field with a clear button. Esc clears it too.
@@ -202,6 +283,7 @@ class _CortlandSearchFieldState extends State<CortlandSearchField> {
             suffix: empty
                 ? null
                 : Semantics(
+                    container: true,
                     button: true,
                     label: widget.clearLabel,
                     onTap: _clear,

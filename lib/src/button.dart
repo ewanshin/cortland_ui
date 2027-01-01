@@ -12,6 +12,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.icon,
     this.small = false,
     this.focusNode,
     this.autofocus = false,
@@ -22,6 +23,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.icon,
     this.small = false,
     this.focusNode,
     this.autofocus = false,
@@ -32,6 +34,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.icon,
     this.small = false,
     this.focusNode,
     this.autofocus = false,
@@ -42,6 +45,7 @@ class CortlandButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
+    this.icon,
     this.small = false,
     this.focusNode,
     this.autofocus = false,
@@ -49,6 +53,9 @@ class CortlandButton extends StatelessWidget {
 
   final VoidCallback? onPressed;
   final Widget child;
+
+  /// Shown before [child].
+  final Widget? icon;
 
   /// A smaller button, for list rows and next to other controls.
   final bool small;
@@ -98,11 +105,21 @@ class CortlandButton extends StatelessWidget {
                       heightFactor: 1,
                       child: DefaultTextStyle(
                         style: theme.body.copyWith(color: foreground, fontSize: fontSize, fontWeight: FontWeight.w500),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         child: IconTheme(
                           data: IconThemeData(color: foreground, size: fontSize + 3),
-                          child: child,
+                          child: icon == null
+                              ? child
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    icon!,
+                                    const SizedBox(width: 6),
+                                    Flexible(child: child),
+                                  ],
+                                ),
                         ),
                       ),
                     ),

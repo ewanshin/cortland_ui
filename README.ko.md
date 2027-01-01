@@ -76,17 +76,22 @@ CortlandComboBox<int>(
 | `CortlandSegmentedControl` | 모두 보이는 몇 가지 중 하나 고르기. 좌우 화살표 |
 | `CortlandRadio` | 여러 개 중 하나 고르기. 글자를 함께 붙일 수 있음. Space나 Enter로 고르기 |
 | `CortlandChip` | 거르기나 고르기에 쓰는 작고 둥근 버튼. 지우기 표시를 붙일 수 있음 |
-| `CortlandProgressBar` | 진행률을 알 때와 모를 때 |
+| `CortlandProgressBar`, `CortlandProgressRing` | 진행률을 알 때와 모를 때, 작은 고리 |
 | `CortlandTooltip` | 마우스를 올리거나 길게 누르면 뜨는 도움말 |
 | `showCortlandDialog`, `CortlandDialog` | 짧은 질문과 버튼. Esc로 취소 |
 | `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
-| `CortlandTextField`, `CortlandSearchField` | 글자 입력(여러 줄, 입력 서식, 오류 테두리), 검색 |
+| `CortlandTextField`, `CortlandSearchField` | 글자 입력(이름, 도움말, 오류 문구, 여러 줄, 입력 서식 선택), 검색 |
 | `CortlandAutocomplete` | 치는 동안 아래에 맞는 항목을 보여 주는 입력칸. 화살표, Enter, Esc |
 | `CortlandGroupBox`, `CortlandDivider` | 관련된 조작을 제목과 함께 묶는 둥근 상자, 얇은 선 |
 | `CortlandCard` | 누르면 무언가를 여는 둥근 상자, 고른 것은 강조 테두리 |
 | `CortlandDisclosureGroup` | 누르면 아래 내용을 펴고 접는 제목 |
 | `CortlandReorderableList`, `CortlandDragHandle` | 손잡이를 끌어 순서를 바꾸는 목록 |
 | `showCortlandActionSheet` | 아래에서 올라오는 몇 가지 동작과 취소 |
+| `CortlandSlider` | 범위에서 숫자 고르기. 화살표 키 |
+| `CortlandMessages` | 창 아래의 짧은 알림. 동작 단추를 넣을 수 있음 |
+| `CortlandExpander` | 눌러서 펼치는 단순한 제목 |
+| `CortlandPage`, `CortlandTopBar` | 노치와 키보드를 피하는 화면. 위쪽 막대와 좁은 창용 서랍 |
+| `CortlandSwitchTile` | 스위치가 있는 설정 줄 |
 | `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
 | `CortlandTable`, `CortlandDisclosure` | 행이 많은 표. 트리로도 쓸 수 있음. 화살표, Page Up과 Down, Home, End, Enter |
 | `showCortlandMenu` | 오른쪽 클릭 같은 자리에 뜨는 메뉴. 화살표, Enter, Esc |
