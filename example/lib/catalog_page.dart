@@ -237,7 +237,7 @@ class _CatalogPageState extends State<CatalogPage> {
                 controller: _email,
                 label: 'Email',
                 helperText: 'Press Check',
-                validator: (text) => (text ?? '').contains('@') ? null : 'This is not an address',
+                validator: (text) => text.contains('@') ? null : 'This is not an address',
               ),
             ),
           ),

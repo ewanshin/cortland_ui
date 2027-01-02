@@ -31,7 +31,7 @@ class CortlandTextFormField extends StatelessWidget {
   final String? placeholder;
 
   /// Gets the field's text; returns the message to show, or null when the text is fine.
-  final FormFieldValidator<String>? validator;
+  final String? Function(String text)? validator;
   final bool autofocus;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;

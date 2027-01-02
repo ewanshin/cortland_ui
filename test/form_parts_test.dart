@@ -544,7 +544,7 @@ void main() {
               controller: controller,
               label: 'Name',
               helperText: 'As on the card',
-              validator: (text) => (text ?? '').isEmpty ? 'Enter a name' : null,
+              validator: (text) => text.isEmpty ? 'Enter a name' : null,
               onChanged: (text) => changed = text,
             ),
           ),
