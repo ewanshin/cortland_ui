@@ -84,6 +84,8 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandDateTimeField`, `CortlandTime`, `CortlandDateTimeStyle` | A date, a time or both: on the desktop one box whose parts are clicked and changed with the arrow keys and digits, with a calendar below; on touch a chip that opens a calendar and one that opens a wheel. Names and order from `intl` in the given locale; 12- or 24-hour clock from the app |
 | `showCortlandDateRangePopover` | A panel below a widget to pick a range of days on a calendar, with the two ends above it and optional quick ranges; returns the range on Apply |
 | `showCortlandDialog`, `CortlandDialog` | A short question with buttons. Esc cancels |
+| `showCortlandConfirm` | A yes-or-no question: true for the confirm button, false for Cancel and Esc; `destructive` colors it red |
+| `showCortlandTextPrompt` | Asks for one line of text, with an optional check that keeps the dialog open; null on Cancel |
 | `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
 | `CortlandTextField`, `CortlandSearchField` | Text input with an optional label, help and error text, one or more lines, and input formatters; search |
 | `CortlandTextFormField` | A `CortlandTextField` in a `Form`: `validate()` shows the validator's message in place of the help text |
@@ -101,6 +103,7 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandPage`, `CortlandTopBar` | A page clear of the notch and the keyboard, with a top bar and a drawer for narrow windows. The bar's title stays in the middle while the buttons beside it leave room; `subtitle` goes under the title and `bottom` (a search field, say) under both |
 | `CortlandSwitchTile` | A settings row with a switch |
 | `CortlandCheckboxTile` | A list row with a checkbox; a tap anywhere on the row toggles it, a `trailing` button keeps its own taps, and `indent` nests it |
+| `CortlandColorPicker` | Round color swatches to pick one of the app's colors by index, with an optional none swatch |
 | `CortlandListTile`, `CortlandListSection` | List rows, and rounded groups for settings pages |
 | `CortlandTable`, `CortlandDisclosure` | Many rows in columns, also as a tree. Arrow keys, Page Up and Down, Home, End, Enter |
 | `showCortlandMenu` | A menu at a place, such as for a right click. Arrow keys, Enter, Esc |

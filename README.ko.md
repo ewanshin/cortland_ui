@@ -83,6 +83,8 @@ CortlandComboBox<int>(
 | `CortlandDateTimeField`, `CortlandTime`, `CortlandDateTimeStyle` | 날짜·시간·둘 다. PC는 부분을 눌러 화살표·숫자로 고치는 한 칸(아래에 달력), 터치는 달력을 여는 칩과 휠을 여는 칩. 이름·순서는 주어진 로캘의 `intl`, 12·24시간제는 앱이 정함 |
 | `showCortlandDateRangePopover` | 부품 아래 떠서 달력으로 기간을 고르는 창. 위에 두 끝, 고를 수 있는 빠른 기간, 적용하면 그 기간을 돌려줌 |
 | `showCortlandDialog`, `CortlandDialog` | 짧은 질문과 버튼. Esc로 취소 |
+| `showCortlandConfirm` | 예·아니오 질문. 확인 버튼이면 true, 취소·Esc면 false. `destructive`면 빨강 |
+| `showCortlandTextPrompt` | 한 줄 글자를 묻는다. 검사에 걸리면 창이 남고, 취소면 null |
 | `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
 | `CortlandTextField`, `CortlandSearchField` | 글자 입력(이름, 도움말, 오류 문구, 여러 줄, 입력 서식 선택), 검색 |
 | `CortlandTextFormField` | `Form` 안의 `CortlandTextField`. `validate()`가 검사 문구를 도움말 자리에 보임 |
@@ -100,6 +102,7 @@ CortlandComboBox<int>(
 | `CortlandPage`, `CortlandTopBar` | 노치와 키보드를 피하는 화면. 위쪽 막대와 좁은 창용 서랍. 막대 제목은 옆 버튼들이 자리를 남기는 동안 가운데에 있고, `subtitle`은 제목 아래, `bottom`(검색칸 등)은 그 아래 |
 | `CortlandSwitchTile` | 스위치가 있는 설정 줄 |
 | `CortlandCheckboxTile` | 체크 상자가 있는 목록 줄. 줄 어디를 눌러도 바뀌고, `trailing` 버튼은 따로 눌리며, `indent`로 들여씀 |
+| `CortlandColorPicker` | 앱의 색 가운데 하나를 고르는 둥근 색 점(번호로 알림), '없음' 칸은 고를 수 있음 |
 | `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
 | `CortlandTable`, `CortlandDisclosure` | 행이 많은 표. 트리로도 쓸 수 있음. 화살표, Page Up과 Down, Home, End, Enter |
 | `showCortlandMenu` | 오른쪽 클릭 같은 자리에 뜨는 메뉴. 화살표, Enter, Esc |

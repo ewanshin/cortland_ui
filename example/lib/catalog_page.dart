@@ -31,6 +31,7 @@ class _CatalogPageState extends State<CatalogPage> {
   final _order = ['Inbox', 'Drafts', 'Sent'];
   String _sort = 'Newest';
   bool? _backup = true;
+  int? _color = 1;
   bool _calendarOpen = false;
   DateTime _day = DateTime(2026, 10, 13);
   CortlandTime _time = const CortlandTime(9, 30);
@@ -224,6 +225,22 @@ class _CatalogPageState extends State<CatalogPage> {
         ]),
         _group('Labels and forms', [
           CortlandLabeled(
+            label: 'Color',
+            child: CortlandColorPicker(
+              colors: const [
+                Color(0xFFE53935),
+                Color(0xFFFB8C00),
+                Color(0xFF43A047),
+                Color(0xFF1E88E5),
+                Color(0xFF8E24AA),
+              ],
+              selected: _color,
+              noneLabel: 'Auto',
+              onChanged: (i) => setState(() => _color = i),
+            ),
+          ),
+          const SizedBox(height: 12),
+          CortlandLabeled(
             label: 'Account',
             helperText: 'Where the money goes',
             child: CortlandComboBox<String>(
@@ -389,6 +406,33 @@ class _CatalogPageState extends State<CatalogPage> {
           ),
           CortlandButton(onPressed: _ask, child: const Text('Dialog…')),
           CortlandButton(onPressed: _openSheet, child: const Text('Sheet…')),
+          CortlandButton(
+            onPressed: () async {
+              final ok = await showCortlandConfirm(
+                context: context,
+                title: 'Archive the account?',
+                message: 'It leaves the sidebar but keeps its transactions.',
+                confirmLabel: 'Archive',
+                cancelLabel: 'Cancel',
+              );
+              if (mounted) setState(() => _answer = ok ? 'Archived' : 'Cancelled');
+            },
+            child: const Text('Confirm…'),
+          ),
+          CortlandButton(
+            onPressed: () async {
+              final name = await showCortlandTextPrompt(
+                context: context,
+                title: 'New tag',
+                label: 'Name',
+                confirmLabel: 'Add',
+                cancelLabel: 'Cancel',
+                validator: (text) => text.trim().isEmpty ? 'Type a name' : null,
+              );
+              if (mounted && name != null) setState(() => _answer = name);
+            },
+            child: const Text('Prompt…'),
+          ),
           Text(_answer),
         ]),
         _group('Choices', [

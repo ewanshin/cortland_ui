@@ -641,4 +641,142 @@ void main() {
       expect(find.byTooltip('Open'), findsOneWidget);
     });
   });
+
+  group('color picker', () {
+    const colors = [Color(0xFFE53935), Color(0xFF1E88E5), Color(0xFF43A047)];
+
+    testWidgets('a tapped swatch reports its index, and none reports null', (tester) async {
+      int? picked = 99;
+      await tester.pumpWidget(
+        app(CortlandColorPicker(colors: colors, selected: 0, noneLabel: 'Auto', onChanged: (i) => picked = i)),
+      );
+      await tester.tap(find.byKey(const Key('color_2')));
+      expect(picked, 2);
+      await tester.tap(find.byKey(const Key('color_none')));
+      expect(picked, isNull);
+      expect(find.text('Auto'), findsOneWidget);
+    });
+
+    testWidgets('has no none swatch without its label, and a key prefix of its own', (tester) async {
+      await tester.pumpWidget(
+        app(CortlandColorPicker(colors: colors, selected: null, keyPrefix: 'cat_color', onChanged: (_) {})),
+      );
+      expect(find.byKey(const Key('cat_color_none')), findsNothing);
+      expect(find.byKey(const Key('cat_color_1')), findsOneWidget);
+    });
+
+    testWidgets('the selected swatch says so to screen readers; a null onChanged disables it', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(CortlandColorPicker(colors: colors, selected: 1, noneLabel: 'Auto', onChanged: null)),
+      );
+      expect(
+        tester.getSemantics(find.byKey(const Key('color_1'))),
+        isSemantics(isButton: true, isSelected: true, hasSelectedState: true, hasEnabledState: true, isEnabled: false),
+      );
+      expect(
+        tester.getSemantics(find.byKey(const Key('color_0'))),
+        isSemantics(isButton: true, isSelected: false, hasSelectedState: true, hasEnabledState: true, isEnabled: false),
+      );
+      await tester.tap(find.byKey(const Key('color_0')), warnIfMissed: false);
+      handle.dispose();
+    });
+
+    testWidgets('draws in dark mode with touch sizes', (tester) async {
+      await tester.pumpWidget(
+        app(
+          CortlandColorPicker(colors: colors, selected: 0, noneLabel: 'Auto', onChanged: (_) {}),
+          dark: true,
+          metrics: CortlandMetrics.touch,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('confirm and text prompt', () {
+    testWidgets('confirm gives true, cancel and Esc give false', (tester) async {
+      final context = await host(tester);
+      for (final how in ['ok', 'cancel', 'esc']) {
+        bool? result;
+        showCortlandConfirm(
+          context: context,
+          title: 'Delete the account?',
+          message: 'Its transactions go too.',
+          confirmLabel: 'Delete',
+          cancelLabel: 'Cancel',
+        ).then((v) => result = v);
+        await tester.pumpAndSettle();
+        expect(find.text('Its transactions go too.'), findsOneWidget);
+        switch (how) {
+          case 'ok':
+            await tester.tap(find.byKey(const Key('confirm_ok')));
+          case 'cancel':
+            await tester.tap(find.text('Cancel'));
+          default:
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        }
+        await tester.pumpAndSettle();
+        expect(result, how == 'ok', reason: how);
+      }
+    });
+
+    testWidgets('a destructive confirm is in the danger color; an empty message shows no text', (tester) async {
+      final context = await host(tester);
+      showCortlandConfirm(
+        context: context,
+        title: 'Delete?',
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+        destructive: true,
+        confirmKey: const Key('confirm_delete'),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.element(
+        find.descendant(of: find.byKey(const Key('confirm_delete')), matching: find.text('Delete')),
+      );
+      expect(DefaultTextStyle.of(label).style.color, CortlandTheme.of(label).danger);
+      expect(
+        find.descendant(of: find.byType(CortlandDialog), matching: find.byType(Text)),
+        findsNWidgets(3),
+        reason: 'title and two buttons only',
+      );
+    });
+
+    testWidgets('the prompt returns the trimmed text; a failed check keeps it open; cancel gives null', (tester) async {
+      final context = await host(tester);
+      String? result = 'unset';
+      showCortlandTextPrompt(
+        context: context,
+        title: 'New tag',
+        label: 'Name',
+        initial: 'Old',
+        confirmLabel: 'Save',
+        cancelLabel: 'Cancel',
+        validator: (text) => text.trim().length < 2 ? 'Too short' : null,
+      ).then((v) => result = v);
+      await tester.pumpAndSettle();
+      expect(find.text('Name'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('prompt_field')), 'x');
+      await tester.tap(find.byKey(const Key('prompt_ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Too short'), findsOneWidget);
+      expect(result, 'unset');
+      await tester.enterText(find.byKey(const Key('prompt_field')), '  Travel ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(result, 'Travel');
+
+      showCortlandTextPrompt(
+        context: context,
+        title: 'New tag',
+        confirmLabel: 'Save',
+        cancelLabel: 'Cancel',
+      ).then((v) => result = v);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(result, isNull);
+    });
+  });
 }
