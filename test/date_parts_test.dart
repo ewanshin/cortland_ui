@@ -744,6 +744,12 @@ void fieldTests() {
       expect(host.times.last, const CortlandTime(1, 16));
     });
 
+    testWidgets('an inline calendar without a time has no now button', (t) async {
+      await pumpField(t, inlineCalendar: true, showTime: false);
+      expect(find.byKey(const Key('dtc_today')), findsOneWidget);
+      expect(find.byKey(const Key('dtc_time_now')), findsNothing);
+    });
+
     testWidgets('an inline calendar shows below the field', (t) async {
       final host = await pumpField(t, inlineCalendar: true);
       await t.tap(find.byKey(const Key('dtc_day_2026-11-20')));

@@ -195,7 +195,7 @@ class CortlandDateTimeField extends StatelessWidget {
     final input = style == CortlandDateTimeStyle.desktop ? _DesktopField(field: this) : _TouchChips(field: this);
     final onDate = this.onDate;
     if (!inlineCalendar || date == null || onDate == null) return input;
-    final quick = _quickButtons(onDate: onDate, onTime: onTime);
+    final quick = _quickButtons(onDate: onDate, onTime: _time == null ? null : onTime);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [input, const SizedBox(height: 8), _calendar(onDate), ?quick],
