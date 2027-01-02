@@ -82,6 +82,8 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `showCortlandDialog`, `CortlandDialog` | A short question with buttons. Esc cancels |
 | `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
 | `CortlandTextField`, `CortlandSearchField` | Text input with an optional label, help and error text, one or more lines, and input formatters; search |
+| `CortlandTextFormField` | A `CortlandTextField` in a `Form`: `validate()` shows the validator's message in place of the help text |
+| `CortlandLabeled` | A label above any control (a combo box, a date field) and help or error text below it, drawn like the text field's |
 | `CortlandAutocomplete` | A text field that suggests matches below it. Arrow keys, Enter, Esc |
 | `CortlandGroupBox`, `CortlandDivider` | A titled rounded box for related controls; a thin line |
 | `CortlandCard` | A rounded box that opens something when pressed, with a selected border |
@@ -94,6 +96,7 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandExpander` | A plain title that shows and hides more |
 | `CortlandPage`, `CortlandTopBar` | A page clear of the notch and the keyboard, with a top bar and a drawer for narrow windows. The bar's title stays in the middle while the buttons beside it leave room; `subtitle` goes under the title and `bottom` (a search field, say) under both |
 | `CortlandSwitchTile` | A settings row with a switch |
+| `CortlandCheckboxTile` | A list row with a checkbox; a tap anywhere on the row toggles it, a `trailing` button keeps its own taps, and `indent` nests it |
 | `CortlandListTile`, `CortlandListSection` | List rows, and rounded groups for settings pages |
 | `CortlandTable`, `CortlandDisclosure` | Many rows in columns, also as a tree. Arrow keys, Page Up and Down, Home, End, Enter |
 | `showCortlandMenu` | A menu at a place, such as for a right click. Arrow keys, Enter, Esc |

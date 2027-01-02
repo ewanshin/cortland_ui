@@ -30,6 +30,15 @@ class _CatalogPageState extends State<CatalogPage> {
   final _filters = {'Videos'};
   final _order = ['Inbox', 'Drafts', 'Sent'];
   String _sort = 'Newest';
+  bool? _backup = true;
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
 
   static const _tree = [
     ('Videos', 'Movie.mp4', '1.2 GB'),
@@ -208,6 +217,31 @@ class _CatalogPageState extends State<CatalogPage> {
             child: CortlandTextField(label: 'Website', errorText: 'This is not an address'),
           ),
           SizedBox(width: 220, child: CortlandTextField(label: 'Notes', minLines: 2, maxLines: 6)),
+        ]),
+        _group('Labels and forms', [
+          CortlandLabeled(
+            label: 'Account',
+            helperText: 'Where the money goes',
+            child: CortlandComboBox<String>(
+              value: _account,
+              items: const ['Savings', 'Checking'],
+              itemLabel: (account) => account,
+              onChanged: (account) => setState(() => _account = account),
+            ),
+          ),
+          SizedBox(
+            width: 220,
+            child: Form(
+              key: _form,
+              child: CortlandTextFormField(
+                controller: _email,
+                label: 'Email',
+                helperText: 'Press Check',
+                validator: (text) => (text ?? '').contains('@') ? null : 'This is not an address',
+              ),
+            ),
+          ),
+          CortlandButton(onPressed: () => _form.currentState!.validate(), child: const Text('Check')),
         ]),
         _group('Slider', [
           SizedBox(
@@ -486,6 +520,12 @@ class _CatalogPageState extends State<CatalogPage> {
                   subtitle: const Text('Also over mobile data'),
                   value: _sync,
                   onChanged: (value) => setState(() => _sync = value),
+                ),
+                CortlandCheckboxTile(
+                  title: const Text('Back up photos'),
+                  subtitle: const Text('Tap the row to change it'),
+                  value: _backup,
+                  onChanged: (value) => setState(() => _backup = value),
                 ),
                 const CortlandExpander(
                   title: Text('What is new'),

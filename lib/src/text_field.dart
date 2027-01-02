@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'glyphs.dart';
+import 'labeled.dart';
 import 'pressable.dart';
 import 'theme.dart';
 
@@ -182,36 +183,20 @@ class _CortlandTextFieldState extends State<CortlandTextField> {
         ),
       ),
     );
-    final below = widget.errorText ?? widget.helperText;
-    if (widget.label == null && below == null) return field;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return labeledColumn(
+      context,
+      label: widget.label,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.label case final label?)
-          ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.enabled ? _node.requestFocus : null,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 2, bottom: 4),
-                child: Text(label, style: theme.small.copyWith(fontWeight: FontWeight.w500)),
-              ),
-            ),
-          ),
-        field,
-        if (below != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 2, top: 4),
-            child: Semantics(
-              liveRegion: widget.errorText != null,
-              child: Text(
-                below,
-                style: widget.errorText != null ? theme.small.copyWith(color: theme.danger) : theme.small,
-              ),
-            ),
-          ),
-      ],
+      wrapLabel: (label) => ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.enabled ? _node.requestFocus : null,
+          child: label,
+        ),
+      ),
+      child: field,
     );
   }
 

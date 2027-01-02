@@ -489,4 +489,156 @@ void main() {
       expect(rows, ['Two', 'Three', 'One']);
     });
   });
+
+  group('labeled', () {
+    testWidgets('draws its label like the text field does', (tester) async {
+      await tester.pumpWidget(
+        app(
+          const Column(
+            children: [
+              CortlandLabeled(label: 'Account', child: SizedBox(height: 20)),
+              CortlandTextField(label: 'Name'),
+            ],
+          ),
+        ),
+      );
+      expect(tester.widget<Text>(find.text('Account')).style, tester.widget<Text>(find.text('Name')).style);
+    });
+
+    testWidgets('an error replaces the helper, in the danger color, and is announced', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          const CortlandLabeled(
+            label: 'Amount',
+            helperText: 'In won',
+            errorText: 'Enter an amount',
+            child: SizedBox(height: 20),
+          ),
+        ),
+      );
+      final theme = CortlandTheme.of(tester.element(find.text('Amount')));
+      expect(find.text('In won'), findsNothing);
+      expect(tester.widget<Text>(find.text('Enter an amount')).style?.color, theme.danger);
+      expect(tester.getSemantics(find.text('Enter an amount')), isSemantics(isLiveRegion: true));
+      await tester.pumpWidget(
+        app(const CortlandLabeled(label: 'Amount', helperText: 'In won', child: SizedBox(height: 20))),
+      );
+      expect(tester.widget<Text>(find.text('In won')).style?.color, isNot(theme.danger));
+      handle.dispose();
+    });
+  });
+
+  group('text form field', () {
+    testWidgets('validates in a form, shows the message in red, and clears it once fixed', (tester) async {
+      final form = GlobalKey<FormState>();
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      String? changed;
+      await tester.pumpWidget(
+        app(
+          Form(
+            key: form,
+            child: CortlandTextFormField(
+              fieldKey: const Key('name'),
+              controller: controller,
+              label: 'Name',
+              helperText: 'As on the card',
+              validator: (text) => (text ?? '').isEmpty ? 'Enter a name' : null,
+              onChanged: (text) => changed = text,
+            ),
+          ),
+        ),
+      );
+      expect(form.currentState!.validate(), isFalse);
+      await tester.pump();
+      final theme = CortlandTheme.of(tester.element(find.text('Name')));
+      expect(tester.widget<Text>(find.text('Enter a name')).style?.color, theme.danger);
+      expect(find.text('As on the card'), findsNothing);
+      await tester.enterText(find.byKey(const Key('name')), 'Wallet');
+      expect(changed, 'Wallet');
+      expect(form.currentState!.validate(), isTrue);
+      await tester.pump();
+      expect(find.text('Enter a name'), findsNothing);
+      expect(find.text('As on the card'), findsOneWidget);
+    });
+  });
+
+  group('checkbox tile', () {
+    testWidgets('a tap anywhere on the row toggles it, and it is announced as checked', (tester) async {
+      final handle = tester.ensureSemantics();
+      final values = <bool>[];
+      await tester.pumpWidget(
+        app(
+          CortlandCheckboxTile(
+            checkboxKey: const Key('box'),
+            value: true,
+            onChanged: values.add,
+            title: const Text('Groceries'),
+            subtitle: const Text('Food'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Food'));
+      await tester.tap(find.byKey(const Key('box')));
+      expect(values, [false, false]);
+      expect(
+        tester.getSemantics(find.text('Groceries')),
+        isSemantics(hasCheckedState: true, isChecked: true, hasEnabledState: true, isEnabled: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('does nothing without a callback', (tester) async {
+      await tester.pumpWidget(app(const CortlandCheckboxTile(value: false, onChanged: null, title: Text('Groceries'))));
+      await tester.tap(find.text('Groceries'));
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<CortlandCheckbox>(find.byType(CortlandCheckbox)).onChanged, isNull);
+    });
+
+    testWidgets('a mixed row becomes checked when tapped', (tester) async {
+      bool? picked;
+      await tester.pumpWidget(
+        app(CortlandCheckboxTile(value: null, onChanged: (v) => picked = v, title: const Text('All'))),
+      );
+      await tester.tap(find.text('All'));
+      expect(picked, isTrue);
+    });
+
+    testWidgets('is as tall as a switch row, at least 44 on touch in dark mode, and indents', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Column(
+            children: [
+              CortlandCheckboxTile(key: const Key('check'), value: false, onChanged: (_) {}, title: const Text('A')),
+              CortlandSwitchTile(key: const Key('switch'), value: false, onChanged: (_) {}, title: const Text('B')),
+              CortlandCheckboxTile(
+                key: const Key('indented'),
+                checkboxKey: const Key('inner'),
+                value: false,
+                onChanged: (_) {},
+                indent: 24,
+                title: const Text('C'),
+                trailing: CortlandIconButton(
+                  onPressed: () {},
+                  tooltip: 'Open',
+                  icon: const Icon(CupertinoIcons.chevron_down),
+                ),
+              ),
+            ],
+          ),
+          dark: true,
+          metrics: CortlandMetrics.touch,
+        ),
+      );
+      final check = tester.getSize(find.byKey(const Key('check'))).height;
+      expect(check, tester.getSize(find.byKey(const Key('switch'))).height);
+      expect(check, greaterThanOrEqualTo(44));
+      expect(
+        tester.getRect(find.byKey(const Key('inner'))).left - tester.getRect(find.byKey(const Key('check'))).left,
+        greaterThanOrEqualTo(24),
+      );
+      expect(find.byTooltip('Open'), findsOneWidget);
+    });
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'checkbox.dart';
 import 'pressable.dart';
 import 'switch.dart';
 import 'theme.dart';
@@ -184,4 +185,69 @@ class CortlandSwitchTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A row with a checkbox before its title. A tap anywhere on the row toggles it; [trailing], such as a button
+/// that opens the row's children, keeps its own taps. Sized like [CortlandSwitchTile].
+class CortlandCheckboxTile extends StatelessWidget {
+  const CortlandCheckboxTile({
+    super.key,
+    this.checkboxKey,
+    required this.value,
+    required this.onChanged,
+    required this.title,
+    this.subtitle,
+    this.indent = 0,
+    this.trailing,
+  });
+
+  /// Given to the inner [CortlandCheckbox], so that tests can read its value.
+  final Key? checkboxKey;
+
+  /// Null shows the mixed state; a tap then reports true.
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final Widget title;
+  final Widget? subtitle;
+
+  /// Room before the checkbox, for rows nested under another row.
+  final double indent;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CortlandTheme.of(context);
+    final onChanged = this.onChanged;
+    Widget row = MergeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onChanged == null ? null : () => onChanged(value != true),
+        child: CortlandListTile(
+          // The whole row takes the taps, so the box needs no touch-sized room of its own: kept within the
+          // row's height, the row is as tall as a switch row.
+          leading: SizedBox(
+            height: theme.metrics.rowHeight - 12,
+            child: CortlandCheckbox(key: checkboxKey, value: value, onChanged: onChanged),
+          ),
+          title: title,
+          subtitle: subtitle,
+        ),
+      ),
+    );
+    if (trailing case final trailing?) {
+      row = Row(
+        children: [
+          Expanded(child: row),
+          trailing,
+          const SizedBox(width: 8),
+        ],
+      );
+    }
+    if (indent == 0) return row;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: indent),
+      child: row,
+    );
+  }
 }

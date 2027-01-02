@@ -81,6 +81,8 @@ CortlandComboBox<int>(
 | `showCortlandDialog`, `CortlandDialog` | 짧은 질문과 버튼. Esc로 취소 |
 | `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
 | `CortlandTextField`, `CortlandSearchField` | 글자 입력(이름, 도움말, 오류 문구, 여러 줄, 입력 서식 선택), 검색 |
+| `CortlandTextFormField` | `Form` 안의 `CortlandTextField`. `validate()`가 검사 문구를 도움말 자리에 보임 |
+| `CortlandLabeled` | 아무 부품(콤보 상자, 날짜 칸) 위에 이름표, 아래에 도움말이나 오류 문구. 글자 입력칸과 같은 모양 |
 | `CortlandAutocomplete` | 치는 동안 아래에 맞는 항목을 보여 주는 입력칸. 화살표, Enter, Esc |
 | `CortlandGroupBox`, `CortlandDivider` | 관련된 조작을 제목과 함께 묶는 둥근 상자, 얇은 선 |
 | `CortlandCard` | 누르면 무언가를 여는 둥근 상자, 고른 것은 강조 테두리 |
@@ -93,6 +95,7 @@ CortlandComboBox<int>(
 | `CortlandExpander` | 눌러서 펼치는 단순한 제목 |
 | `CortlandPage`, `CortlandTopBar` | 노치와 키보드를 피하는 화면. 위쪽 막대와 좁은 창용 서랍. 막대 제목은 옆 버튼들이 자리를 남기는 동안 가운데에 있고, `subtitle`은 제목 아래, `bottom`(검색칸 등)은 그 아래 |
 | `CortlandSwitchTile` | 스위치가 있는 설정 줄 |
+| `CortlandCheckboxTile` | 체크 상자가 있는 목록 줄. 줄 어디를 눌러도 바뀌고, `trailing` 버튼은 따로 눌리며, `indent`로 들여씀 |
 | `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
 | `CortlandTable`, `CortlandDisclosure` | 행이 많은 표. 트리로도 쓸 수 있음. 화살표, Page Up과 Down, Home, End, Enter |
 | `showCortlandMenu` | 오른쪽 클릭 같은 자리에 뜨는 메뉴. 화살표, Enter, Esc |
