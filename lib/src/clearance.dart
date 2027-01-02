@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 /// A host of messages that keeps them above the bars and panels at the bottom of the window.
@@ -27,10 +28,23 @@ mixin CortlandClearanceHost<T extends StatefulWidget> on State<T> {
     final value = (height: height, aboveKeyboard: aboveKeyboard);
     if (_clearances[owner] == value) return;
     _clearances[owner] = value;
-    if (showsMessage && mounted) setState(() {});
+    _rebuild();
   }
 
   void releaseClearance(Object owner) {
-    if (_clearances.remove(owner) != null && showsMessage && mounted) setState(() {});
+    if (_clearances.remove(owner) != null) _rebuild();
+  }
+
+  /// A bar that goes away tells it while the tree is being torn down, when no widget may rebuild: then after the
+  /// frame.
+  void _rebuild() {
+    if (!showsMessage || !mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
   }
 }

@@ -453,6 +453,29 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     });
 
+    testWidgets('a bar that goes away while a message is up gives its room back', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      Widget page({required bool bar}) => messagesApp(
+        nav,
+        Column(
+          children: [
+            const Expanded(child: SizedBox.expand()),
+            if (bar) CortlandTabBar(items: _tabs, selected: 0, onSelected: (_) {}),
+          ],
+        ),
+      );
+      await tester.pumpWidget(page(bar: true));
+      await tester.pump();
+      CortlandMessages.of(nav.currentContext!).show('Saved');
+      await tester.pump();
+      final above = boxOf(tester, 'Saved').bottom;
+      await tester.pumpWidget(page(bar: false));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(boxOf(tester, 'Saved').bottom, greaterThan(above));
+      await tester.pump(const Duration(seconds: 4));
+    });
+
     testWidgets('sit above an open bottom sheet', (tester) async {
       final nav = GlobalKey<NavigatorState>();
       await tester.pumpWidget(messagesApp(nav, const SizedBox.expand()));
