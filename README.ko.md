@@ -88,7 +88,8 @@ CortlandComboBox<int>(
 | `CortlandReorderableList`, `CortlandDragHandle` | 손잡이를 끌어 순서를 바꾸는 목록 |
 | `showCortlandActionSheet` | 아래에서 올라오는 몇 가지 동작과 취소 |
 | `CortlandSlider` | 범위에서 숫자 고르기. 화살표 키 |
-| `CortlandMessages` | 창 아래의 짧은 알림. 동작 단추를 넣을 수 있음 |
+| `CortlandMessages` | 창 아래의 짧은 알림. 동작 단추를 넣을 수 있음. 앱 화면들 위(예: `builder`)에 두면 나중에 열리거나 닫히는 화면에 가려지지 않음. `show(messageKey:)`로 테스트용 Key를 달고, `maybeOf`는 없으면 null |
+| `CortlandMessagesClearance` | 창 아래쪽 막대·패널 위로 알림을 올려 띄움. `CortlandTabBar`와 `showCortlandBottomSheet`는 이미 씀 |
 | `CortlandExpander` | 눌러서 펼치는 단순한 제목 |
 | `CortlandPage`, `CortlandTopBar` | 노치와 키보드를 피하는 화면. 위쪽 막대와 좁은 창용 서랍 |
 | `CortlandSwitchTile` | 스위치가 있는 설정 줄 |

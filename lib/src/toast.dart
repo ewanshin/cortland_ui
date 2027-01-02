@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'clearance.dart';
 import 'contrast.dart';
+import 'messages.dart';
 
 import 'theme.dart';
 
@@ -86,21 +87,12 @@ class CortlandToastHost extends StatefulWidget {
   State<CortlandToastHost> createState() => CortlandToastHostState();
 }
 
-class CortlandToastHostState extends State<CortlandToastHost> {
+class CortlandToastHostState extends State<CortlandToastHost> with CortlandClearanceHost<CortlandToastHost> {
   _Toast? _toast;
   var _serial = 0;
-  final _clearances = <Object, ({double height, bool aboveKeyboard})>{};
 
-  void _reserve(Object owner, double height, {required bool aboveKeyboard}) {
-    final value = (height: height, aboveKeyboard: aboveKeyboard);
-    if (_clearances[owner] == value) return;
-    _clearances[owner] = value;
-    if (_toast != null) setState(() {});
-  }
-
-  void _release(Object owner) {
-    if (_clearances.remove(owner) != null && _toast != null && mounted) setState(() {});
-  }
+  @override
+  bool get showsMessage => _toast != null;
 
   /// Shows a message; see [showCortlandToast]. [context] gives the themes, and may be gone by the time it shows.
   VoidCallback show(
@@ -141,15 +133,7 @@ class CortlandToastHostState extends State<CortlandToastHost> {
 
   @override
   Widget build(BuildContext context) {
-    var bar = 0.0;
-    var sheet = 0.0;
-    for (final c in _clearances.values) {
-      if (c.aboveKeyboard) {
-        sheet = math.max(sheet, c.height);
-      } else {
-        bar = math.max(bar, c.height);
-      }
-    }
+    final (bar, sheet) = (barClearance, sheetClearance);
     final toast = _toast;
     return Stack(
       fit: StackFit.expand,
@@ -164,98 +148,15 @@ class CortlandToastHostState extends State<CortlandToastHost> {
 class _Clearance extends InheritedWidget {
   const _Clearance({required this.bar, required this.sheet, required super.child});
 
-  /// The tallest bar at the bottom of the window, which the keyboard covers.
   final double bar;
-
-  /// The tallest panel at the bottom of the window, which rides on the keyboard.
   final double sheet;
 
   @override
   bool updateShouldNotify(_Clearance old) => bar != old.bar || sheet != old.sheet;
 }
 
-/// Keeps toasts of the [CortlandToastHost] above [child], a bar or panel at the bottom of the window.
-///
-/// [CortlandTabBar] and [showCortlandBottomSheet] use it already. Set [aboveKeyboard] for a panel that the
-/// keyboard pushes up, rather than covers.
-class CortlandToastClearance extends StatefulWidget {
-  const CortlandToastClearance({super.key, this.aboveKeyboard = false, required this.child});
-
-  final bool aboveKeyboard;
-  final Widget child;
-
-  @override
-  State<CortlandToastClearance> createState() => _CortlandToastClearanceState();
-}
-
-class _CortlandToastClearanceState extends State<CortlandToastClearance> {
-  CortlandToastHostState? _host;
-  double? _height;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final host = CortlandToastHost.maybeOf(context);
-    if (host != _host) {
-      _host?._release(this);
-      _host = host;
-      _report();
-    }
-  }
-
-  @override
-  void didUpdateWidget(CortlandToastClearance old) {
-    super.didUpdateWidget(old);
-    if (old.aboveKeyboard != widget.aboveKeyboard) _report();
-  }
-
-  void _measured(double height) {
-    if (height == _height) return;
-    _height = height;
-    // Told after the frame: the host may not rebuild while this is being laid out.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _report();
-    });
-  }
-
-  void _report() {
-    final height = _height;
-    if (height != null) _host?._reserve(this, height, aboveKeyboard: widget.aboveKeyboard);
-  }
-
-  @override
-  void dispose() {
-    _host?._release(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => _SizeReporter(onHeight: _measured, child: widget.child);
-}
-
-class _SizeReporter extends SingleChildRenderObjectWidget {
-  const _SizeReporter({required this.onHeight, super.child});
-
-  final ValueChanged<double> onHeight;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSizeReporter(onHeight);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderSizeReporter renderObject) => renderObject.onHeight = onHeight;
-}
-
-class _RenderSizeReporter extends RenderProxyBox {
-  _RenderSizeReporter(this.onHeight);
-
-  ValueChanged<double> onHeight;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    onHeight(size.height);
-  }
-}
+/// The old name of [CortlandMessagesClearance], until the toast host goes.
+typedef CortlandToastClearance = CortlandMessagesClearance;
 
 /// [accent], mixed towards [foreground] until it reads on [background] (contrast 4.5:1).
 Color _readable(Color accent, Color background, Color foreground) {

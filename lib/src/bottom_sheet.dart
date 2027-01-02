@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'surface.dart';
 import 'theme.dart';
-import 'toast.dart';
+import 'messages.dart';
 
 /// Slides a panel up from the bottom of the screen, as on a phone. Closes with Esc, a tap above it, or a
 /// downward swipe, and then completes with null.
@@ -72,7 +72,7 @@ class _BottomSheetState extends State<_BottomSheet> {
                     child: Semantics(
                       scopesRoute: true,
                       explicitChildNodes: true,
-                      child: CortlandToastClearance(
+                      child: CortlandMessagesClearance(
                         aboveKeyboard: true,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 640),

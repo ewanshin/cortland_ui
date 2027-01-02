@@ -374,6 +374,123 @@ void main() {
     });
   });
 
+  group('messages', () {
+    Widget messagesApp(GlobalKey<NavigatorState> nav, Widget home, {bool dark = false}) => CortlandTheme(
+      data: dark
+          ? CortlandThemeData.dark(metrics: CortlandMetrics.touch)
+          : CortlandThemeData.light(metrics: CortlandMetrics.touch),
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(390, 844), padding: EdgeInsets.only(bottom: 34)),
+        child: CupertinoApp(
+          navigatorKey: nav,
+          builder: (context, child) => CortlandMessages(child: child!),
+          home: CortlandSurface(child: home),
+        ),
+      ),
+    );
+
+    Rect boxOf(WidgetTester tester, String text) =>
+        tester.getRect(find.ancestor(of: find.text(text), matching: find.byType(Container)).first);
+
+    testWidgets('maybeOf finds the host or gives null, and the text carries the given key', (tester) async {
+      await tester.pumpWidget(app(const Text('Bare')));
+      expect(CortlandMessages.maybeOf(tester.element(find.text('Bare'))), isNull);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(messagesApp(nav, const SizedBox.expand()));
+      final host = CortlandMessages.maybeOf(nav.currentContext!);
+      expect(host, isNotNull);
+      host!.show('Saved', messageKey: const Key('m'));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const Key('m'))).data, 'Saved');
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('a message shown after its page closed stays above the next page', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(messagesApp(nav, const SizedBox.expand()));
+      nav.currentState!.push(
+        PageRouteBuilder<void>(pageBuilder: (_, _, _) => const CortlandSurface(child: Text('Editor'))),
+      );
+      await tester.pumpAndSettle();
+      final host = CortlandMessages.maybeOf(tester.element(find.text('Editor')))!;
+      nav.currentState!.pop();
+      await tester.pumpAndSettle();
+      host.show('Deleted');
+      nav.currentState!.push(
+        PageRouteBuilder<void>(pageBuilder: (_, _, _) => const CortlandSurface(child: Text('Next'))),
+      );
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 1),
+      );
+      expect(find.text('Deleted'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('sit above a tab bar', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        messagesApp(
+          nav,
+          Column(
+            children: [
+              const Expanded(child: SizedBox.expand()),
+              CortlandTabBar(key: const Key('tabs'), items: _tabs, selected: 0, onSelected: (_) {}),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+      CortlandMessages.of(nav.currentContext!).show('Saved', actionLabel: 'Edit', onAction: () {});
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 1),
+      );
+      expect(boxOf(tester, 'Saved').bottom, lessThanOrEqualTo(tester.getRect(find.byKey(const Key('tabs'))).top));
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('sit above an open bottom sheet', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(messagesApp(nav, const SizedBox.expand()));
+      unawaited(
+        showCortlandBottomSheet<void>(
+          context: nav.currentContext!,
+          builder: (_) => const SizedBox(key: Key('sheet_body'), height: 200),
+        ),
+      );
+      await tester.pumpAndSettle();
+      CortlandMessages.of(nav.currentContext!).show('Saved');
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 1),
+      );
+      expect(boxOf(tester, 'Saved').bottom, lessThanOrEqualTo(tester.getRect(find.byKey(const Key('sheet_body'))).top));
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('the action is readable on the message in both modes', (tester) async {
+      for (final dark in [false, true]) {
+        final nav = GlobalKey<NavigatorState>();
+        await tester.pumpWidget(messagesApp(nav, const SizedBox.expand(), dark: dark));
+        CortlandMessages.of(nav.currentContext!).show('Saved', actionLabel: 'Edit', onAction: () {});
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 1),
+        );
+        final theme = CortlandTheme.of(nav.currentContext!);
+        final label = DefaultTextStyle.of(tester.element(find.text('Edit'))).style.color!;
+        expect(_contrast(label, theme.menu), greaterThanOrEqualTo(4.5), reason: dark ? 'dark' : 'light');
+        await tester.pump(const Duration(seconds: 4));
+      }
+    });
+  });
+
   group('menu button and context menu', () {
     const items = <CortlandMenuEntry<String>>[
       CortlandMenuItem(value: 'a', label: 'Newest first', checked: true),

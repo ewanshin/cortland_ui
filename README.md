@@ -89,7 +89,8 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandReorderableList`, `CortlandDragHandle` | Rows put in order by dragging their handles |
 | `showCortlandActionSheet` | A few actions in a panel at the bottom, with Cancel |
 | `CortlandSlider` | Picks a number from a range. Arrow keys |
-| `CortlandMessages` | Short messages at the bottom of the window, with an optional action |
+| `CortlandMessages` | Short messages at the bottom of the window, with an optional action. Put it above the app's pages (for example in `builder`) so that messages stay above pages that open or close; `show(messageKey:)` keys the text for tests, and `maybeOf` gives the host or null |
+| `CortlandMessagesClearance` | Keeps messages above a bar or panel at the bottom of the window; `CortlandTabBar` and `showCortlandBottomSheet` use it already |
 | `CortlandExpander` | A plain title that shows and hides more |
 | `CortlandPage`, `CortlandTopBar` | A page clear of the notch and the keyboard, with a top bar and a drawer for narrow windows |
 | `CortlandSwitchTile` | A settings row with a switch |
