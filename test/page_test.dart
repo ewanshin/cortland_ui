@@ -1,5 +1,6 @@
 import 'package:cortland_ui/cortland_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -101,5 +102,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(isOpen, isFalse);
     semantics.dispose();
+  });
+
+  group('top bar', () {
+    Future<void> bar(WidgetTester tester, double width, Widget topBar) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, 600);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        CortlandTheme(
+          data: CortlandThemeData.light(metrics: CortlandMetrics.touch),
+          child: CupertinoApp(
+            home: CortlandSurface(
+              child: Align(alignment: Alignment.topCenter, child: topBar),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget icon(String tip) =>
+        CortlandIconButton(icon: const Icon(CupertinoIcons.lock), tooltip: tip, onPressed: () {});
+
+    testWidgets('keeps the title in the middle while there is room', (tester) async {
+      await bar(
+        tester,
+        800,
+        CortlandTopBar(leading: icon('Back'), title: const Text('Items'), actions: [icon('Lock')]),
+      );
+      expect(tester.getCenter(find.text('Items')).dx, moreOrLessEquals(400, epsilon: 1));
+    });
+
+    testWidgets('gives the buttons the room they need, and shortens a long title', (tester) async {
+      await bar(
+        tester,
+        440,
+        CortlandTopBar(
+          title: const Text('Transaktion bearbeiten (Sammelbuchung)'),
+          actions: [
+            icon('Rule'),
+            icon('Delete'),
+            CortlandButton(onPressed: () {}, child: const Text('Speichern')),
+            icon('Close'),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      for (final tip in ['Rule', 'Delete', 'Close']) {
+        final rect = tester.getRect(find.byTooltip(tip));
+        expect(rect.left >= 0 && rect.right <= 440, isTrue, reason: tip);
+      }
+      expect(find.text('Speichern').hitTestable(), findsOneWidget);
+      final title = tester.renderObject<RenderParagraph>(find.text('Transaktion bearbeiten (Sammelbuchung)'));
+      expect(title.didExceedMaxLines, isTrue);
+      expect(
+        tester.getRect(find.text('Transaktion bearbeiten (Sammelbuchung)')).right,
+        lessThanOrEqualTo(tester.getRect(find.byTooltip('Rule')).left),
+      );
+    });
+
+    testWidgets('shows a subtitle under the title and a row under both', (tester) async {
+      await bar(
+        tester,
+        600,
+        const CortlandTopBar(
+          title: Text('Items'),
+          subtitle: Text('3 items'),
+          bottom: SizedBox(key: Key('b'), height: 20, width: 100),
+        ),
+      );
+      expect(tester.getTopLeft(find.text('3 items')).dy, greaterThan(tester.getTopLeft(find.text('Items')).dy));
+      final row = tester.getRect(find.byKey(const Key('b')));
+      expect(row.top, greaterThanOrEqualTo(tester.getRect(find.text('3 items')).bottom));
+      expect(row.bottom, lessThanOrEqualTo(tester.getRect(find.byType(CortlandDivider)).top));
+    });
+
+    testWidgets('keeps its height without a subtitle or bottom row', (tester) async {
+      await bar(tester, 600, CortlandTopBar(title: const Text('Items'), actions: [icon('Lock')]));
+      final theme = CortlandTheme.of(tester.element(find.text('Items')));
+      expect(
+        tester.getSize(find.byType(CortlandTopBar)).height,
+        theme.metrics.controlHeight + 8 + tester.getSize(find.byType(CortlandDivider)).height,
+      );
+    });
   });
 }

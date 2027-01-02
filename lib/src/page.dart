@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'divider.dart';
@@ -188,56 +191,181 @@ class _DrawerState extends State<_Drawer> with SingleTickerProviderStateMixin {
 }
 
 /// The bar at the top of a [CortlandPage], with the title in the middle.
+///
+/// [leading] and [actions] take the room they need. The title stays in the middle of the bar while that leaves it
+/// clear of them, moves aside when it doesn't, and is shortened when it is too long. [subtitle] goes under the title,
+/// and [bottom], such as a search field or a segmented control, under both.
 class CortlandTopBar extends StatelessWidget {
-  const CortlandTopBar({super.key, this.leading, this.title, this.actions = const []});
+  const CortlandTopBar({super.key, this.leading, this.title, this.subtitle, this.actions = const [], this.bottom});
 
   final Widget? leading;
   final Widget? title;
+  final Widget? subtitle;
   final List<Widget> actions;
+  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) {
     final theme = CortlandTheme.of(context);
+    final middle = title == null && subtitle == null
+        ? null
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (title != null)
+                Semantics(
+                  header: true,
+                  child: DefaultTextStyle(
+                    style: theme.heading,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    child: title!,
+                  ),
+                ),
+              if (subtitle != null)
+                DefaultTextStyle(
+                  style: theme.small,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  child: subtitle!,
+                ),
+            ],
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: theme.metrics.controlHeight + 8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            // The sides are equally wide while there is room, so that the title is in the middle.
-            child: Row(
-              children: [
-                Expanded(
-                  child: Align(alignment: Alignment.centerLeft, child: leading),
-                ),
-                if (title != null)
-                  Expanded(
-                    flex: 2,
-                    child: Center(
-                      child: Semantics(
-                        header: true,
-                        child: DefaultTextStyle(
-                          style: theme.heading,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          child: title!,
-                        ),
-                      ),
-                    ),
-                  ),
-                if (title == null)
-                  Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: actions)
-                else
-                  Expanded(
-                    child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: actions),
-                  ),
-              ],
-            ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: _TopBarRow(
+            minHeight: theme.metrics.controlHeight + 4,
+            children: [
+              leading ?? const SizedBox.shrink(),
+              middle ?? const SizedBox.shrink(),
+              Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: actions),
+            ],
           ),
         ),
+        if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 6), child: bottom),
         const CortlandDivider(),
       ],
     );
   }
+}
+
+/// Lays out the leading widget, the title and the actions of a [CortlandTopBar] in one row.
+class _TopBarRow extends MultiChildRenderObjectWidget {
+  const _TopBarRow({required this.minHeight, required super.children});
+
+  final double minHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTopBarRow(minHeight, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTopBarRow renderObject) => renderObject
+    ..minHeight = minHeight
+    ..textDirection = Directionality.of(context);
+}
+
+class _TopBarParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderTopBarRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _TopBarParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _TopBarParentData> {
+  _RenderTopBarRow(this._minHeight, this._textDirection);
+
+  /// The space between the title and the widgets beside it.
+  static const _gap = 8.0;
+
+  double _minHeight;
+  set minHeight(double value) {
+    if (value == _minHeight) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _TopBarParentData) child.parentData = _TopBarParentData();
+  }
+
+  (RenderBox, RenderBox, RenderBox) get _slots {
+    final leading = firstChild!;
+    final middle = childAfter(leading)!;
+    return (leading, middle, childAfter(middle)!);
+  }
+
+  /// The sizes of the three parts for [width], laid out by [layout].
+  (Size, Size, Size) _measure(double width, Size Function(RenderBox, BoxConstraints) layout) {
+    final (leading, middle, trailing) = _slots;
+    final l = layout(leading, BoxConstraints(maxWidth: width));
+    final t = layout(trailing, BoxConstraints(maxWidth: math.max(0, width - l.width)));
+    final m = layout(middle, BoxConstraints(maxWidth: math.max(0, width - l.width - t.width - 2 * _gap)));
+    return (l, m, t);
+  }
+
+  double _height((Size, Size, Size) sizes) =>
+      [_minHeight, sizes.$1.height, sizes.$2.height, sizes.$3.height].reduce(math.max);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final sizes = _measure(constraints.maxWidth, (child, c) => child.getDryLayout(c));
+    return constraints.constrain(Size(constraints.maxWidth, _height(sizes)));
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final (l, m, t) = _measure(width, (child, c) {
+      child.layout(c, parentUsesSize: true);
+      return child.size;
+    });
+    size = constraints.constrain(Size(width, _height((l, m, t))));
+    // In the middle of the bar, unless that would run into the widgets beside it.
+    final start = l.width + _gap;
+    final end = width - t.width - _gap - m.width;
+    final middleX = ((width - m.width) / 2).clamp(start, math.max(start, end)).toDouble();
+    final (leading, middle, trailing) = _slots;
+    double top(Size s) => (size.height - s.height) / 2;
+    final rtl = _textDirection == TextDirection.rtl;
+    double x(double ltr, Size s) => rtl ? width - ltr - s.width : ltr;
+    (leading.parentData! as _TopBarParentData).offset = Offset(x(0, l), top(l));
+    (middle.parentData! as _TopBarParentData).offset = Offset(x(middleX, m), top(m));
+    (trailing.parentData! as _TopBarParentData).offset = Offset(x(width - t.width, t), top(t));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height(_measure(width, (child, c) => child.getDryLayout(c)));
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _sumWidths((child) => child.getMinIntrinsicWidth(height));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _sumWidths((child) => child.getMaxIntrinsicWidth(height));
+
+  double _sumWidths(double Function(RenderBox) width) {
+    final (leading, middle, trailing) = _slots;
+    return width(leading) + width(middle) + width(trailing) + 2 * _gap;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

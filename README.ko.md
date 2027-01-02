@@ -91,7 +91,7 @@ CortlandComboBox<int>(
 | `CortlandMessages` | 창 아래의 짧은 알림. 동작 단추를 넣을 수 있음. 앱 화면들 위(예: `builder`)에 두면 나중에 열리거나 닫히는 화면에 가려지지 않음. `show(messageKey:)`로 테스트용 Key를 달고, `maybeOf`는 없으면 null |
 | `CortlandMessagesClearance` | 창 아래쪽 막대·패널 위로 알림을 올려 띄움. `CortlandTabBar`와 `showCortlandBottomSheet`는 이미 씀 |
 | `CortlandExpander` | 눌러서 펼치는 단순한 제목 |
-| `CortlandPage`, `CortlandTopBar` | 노치와 키보드를 피하는 화면. 위쪽 막대와 좁은 창용 서랍 |
+| `CortlandPage`, `CortlandTopBar` | 노치와 키보드를 피하는 화면. 위쪽 막대와 좁은 창용 서랍. 막대 제목은 옆 버튼들이 자리를 남기는 동안 가운데에 있고, `subtitle`은 제목 아래, `bottom`(검색칸 등)은 그 아래 |
 | `CortlandSwitchTile` | 스위치가 있는 설정 줄 |
 | `CortlandListTile`, `CortlandListSection` | 목록의 줄, 설정 화면 같은 둥근 묶음 |
 | `CortlandTable`, `CortlandDisclosure` | 행이 많은 표. 트리로도 쓸 수 있음. 화살표, Page Up과 Down, Home, End, Enter |

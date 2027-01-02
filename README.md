@@ -92,7 +92,7 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandMessages` | Short messages at the bottom of the window, with an optional action. Put it above the app's pages (for example in `builder`) so that messages stay above pages that open or close; `show(messageKey:)` keys the text for tests, and `maybeOf` gives the host or null |
 | `CortlandMessagesClearance` | Keeps messages above a bar or panel at the bottom of the window; `CortlandTabBar` and `showCortlandBottomSheet` use it already |
 | `CortlandExpander` | A plain title that shows and hides more |
-| `CortlandPage`, `CortlandTopBar` | A page clear of the notch and the keyboard, with a top bar and a drawer for narrow windows |
+| `CortlandPage`, `CortlandTopBar` | A page clear of the notch and the keyboard, with a top bar and a drawer for narrow windows. The bar's title stays in the middle while the buttons beside it leave room; `subtitle` goes under the title and `bottom` (a search field, say) under both |
 | `CortlandSwitchTile` | A settings row with a switch |
 | `CortlandListTile`, `CortlandListSection` | List rows, and rounded groups for settings pages |
 | `CortlandTable`, `CortlandDisclosure` | Many rows in columns, also as a tree. Arrow keys, Page Up and Down, Home, End, Enter |

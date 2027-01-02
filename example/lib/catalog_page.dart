@@ -415,6 +415,16 @@ class _CatalogPageState extends State<CatalogPage> {
             ),
           ),
           SizedBox(
+            width: 420,
+            child: CortlandTopBar(
+              leading: CortlandBackButton(onPressed: _press, semanticLabel: 'Back', label: 'Mail'),
+              title: const Text('Drafts'),
+              subtitle: const Text('4 drafts'),
+              actions: [CortlandButton(onPressed: _press, child: const Text('Edit'))],
+              bottom: const CortlandTextField(placeholder: 'Search'),
+            ),
+          ),
+          SizedBox(
             width: 360,
             child: CortlandTabBar(
               items: const [
