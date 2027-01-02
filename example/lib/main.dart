@@ -1,11 +1,17 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:cortland_ui/cortland_ui.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'accounts_page.dart';
 import 'catalog_page.dart';
 import 'settings_page.dart';
 
-void main() => runApp(const SampleApp());
+// The date widgets name months and days with intl, whose date data an app loads once (flutter_localizations
+// does it for its languages).
+Future<void> main() async {
+  await initializeDateFormatting();
+  runApp(const SampleApp());
+}
 
 enum SamplePage { catalog, settings, accounts }
 

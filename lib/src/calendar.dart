@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import 'button.dart';
+import 'date_locale.dart';
 import 'icon_button.dart';
 import 'theme.dart';
 
@@ -23,8 +24,8 @@ class CortlandCalendar extends StatefulWidget {
     this.monthOf,
     required this.locale,
     this.firstDayOfWeek = DateTime.monday,
-    required this.previousMonthLabel,
-    required this.nextMonthLabel,
+    this.previousMonthLabel,
+    this.nextMonthLabel,
   });
 
   final DateTime selected;
@@ -45,14 +46,14 @@ class CortlandCalendar extends StatefulWidget {
   final int firstDayOfWeek;
 
   /// Read by screen readers for the month buttons.
-  final String previousMonthLabel;
-  final String nextMonthLabel;
+  final String? previousMonthLabel;
+  final String? nextMonthLabel;
 
   @override
   State<CortlandCalendar> createState() => _CortlandCalendarState();
 }
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+const _day = dateOnly;
 
 String _iso(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -75,11 +76,7 @@ class _CortlandCalendarState extends State<CortlandCalendar> {
   @override
   Widget build(BuildContext context) {
     final theme = CortlandTheme.of(context);
-    final locale = Intl.verifiedLocale(
-      widget.locale.toLanguageTag().replaceAll('-', '_'),
-      DateFormat.localeExists,
-      onFailure: (_) => 'en_US',
-    );
+    final locale = intlDateLocale(widget.locale);
     final today = _day(widget.today ?? DateTime.now());
     final first = DateTime(_month.year, _month.month);
     final lead = (first.weekday - widget.firstDayOfWeek) % 7;
@@ -144,7 +141,7 @@ class _CortlandCalendarState extends State<CortlandCalendar> {
             CortlandIconButton(
               key: const Key('dtc_cal_prev'),
               icon: const Icon(CupertinoIcons.chevron_left),
-              tooltip: widget.previousMonthLabel,
+              tooltip: widget.previousMonthLabel ?? '',
               onPressed: () => _go(DateTime(_month.year, _month.month - 1)),
             ),
             Expanded(
@@ -157,7 +154,7 @@ class _CortlandCalendarState extends State<CortlandCalendar> {
             CortlandIconButton(
               key: const Key('dtc_cal_next'),
               icon: const Icon(CupertinoIcons.chevron_right),
-              tooltip: widget.nextMonthLabel,
+              tooltip: widget.nextMonthLabel ?? '',
               onPressed: () => _go(DateTime(_month.year, _month.month + 1)),
             ),
           ],

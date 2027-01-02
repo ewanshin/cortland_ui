@@ -33,6 +33,8 @@ class _CatalogPageState extends State<CatalogPage> {
   bool? _backup = true;
   bool _calendarOpen = false;
   DateTime _day = DateTime(2026, 10, 13);
+  CortlandTime _time = const CortlandTime(9, 30);
+  (DateTime, DateTime) _range = (DateTime(2026, 10, 1), DateTime(2026, 10, 13));
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
 
@@ -336,6 +338,47 @@ class _CatalogPageState extends State<CatalogPage> {
             child: CortlandButton(
               onPressed: () => setState(() => _calendarOpen = !_calendarOpen),
               child: Text('${_day.year}-${_day.month}-${_day.day}'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final style in CortlandDateTimeStyle.values) ...[
+            CortlandDateTimeField(
+              date: _day,
+              time: _time,
+              style: style,
+              locale: const Locale('en'),
+              todayLabel: 'Today',
+              yesterdayLabel: 'Yesterday',
+              nowLabel: 'Now',
+              previousMonthLabel: 'Previous month',
+              nextMonthLabel: 'Next month',
+              onDate: (day) => setState(() => _day = day),
+              onTime: (time) => setState(() => _time = time),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Builder(
+            builder: (context) => CortlandButton(
+              onPressed: () async {
+                final box = context.findRenderObject()! as RenderBox;
+                final picked = await showCortlandDateRangePopover(
+                  context: context,
+                  anchor: box.localToGlobal(Offset.zero) & box.size,
+                  from: _range.$1,
+                  to: _range.$2,
+                  locale: const Locale('en'),
+                  quickRanges: [(label: 'Last 7 days', from: DateTime(2026, 10, 7), to: DateTime(2026, 10, 13))],
+                  barrierLabel: 'Close',
+                  applyLabel: 'Apply',
+                  cancelLabel: 'Cancel',
+                  pickEndLabel: 'Pick the end date',
+                  daysLabel: (days) => '$days days',
+                  previousMonthLabel: 'Previous month',
+                  nextMonthLabel: 'Next month',
+                );
+                if (picked != null) setState(() => _range = picked);
+              },
+              child: Text('${_range.$1.month}/${_range.$1.day} ~ ${_range.$2.month}/${_range.$2.day}'),
             ),
           ),
         ]),

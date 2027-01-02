@@ -80,7 +80,9 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandProgressBar`, `CortlandProgressRing` | Known or unknown progress, and a small ring |
 | `CortlandTooltip` | Help text on hover, or on a long press |
 | `CortlandPopover`, `CortlandPopoverLayout` | A panel floating below a widget, above or pushed in when there is no room, clear of the keyboard and the notch; closes on a tap outside, Esc and scrolling. `groupId` shares the inside with other tap regions |
-| `CortlandCalendar` | A month to pick a day from, or to show a range; month and day names from `intl` in the given locale, weeks from `firstDayOfWeek`. Days carry the test keys `dtc_day_yyyy-MM-dd` |
+| `CortlandCalendar` | A month to pick a day from, or to show a range; month and day names from `intl` in the given locale, weeks from `firstDayOfWeek`. Days carry the test keys `dtc_day_yyyy-MM-dd`. The app loads intl's date data (flutter_localizations does) |
+| `CortlandDateTimeField`, `CortlandTime`, `CortlandDateTimeStyle` | A date, a time or both: on the desktop one box whose parts are clicked and changed with the arrow keys and digits, with a calendar below; on touch a chip that opens a calendar and one that opens a wheel. Names and order from `intl` in the given locale; 12- or 24-hour clock from the app |
+| `showCortlandDateRangePopover` | A panel below a widget to pick a range of days on a calendar, with the two ends above it and optional quick ranges; returns the range on Apply |
 | `showCortlandDialog`, `CortlandDialog` | A short question with buttons. Esc cancels |
 | `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
 | `CortlandTextField`, `CortlandSearchField` | Text input with an optional label, help and error text, one or more lines, and input formatters; search |

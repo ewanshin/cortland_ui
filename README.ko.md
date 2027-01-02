@@ -79,7 +79,9 @@ CortlandComboBox<int>(
 | `CortlandProgressBar`, `CortlandProgressRing` | 진행률을 알 때와 모를 때, 작은 고리 |
 | `CortlandTooltip` | 마우스를 올리거나 길게 누르면 뜨는 도움말 |
 | `CortlandPopover`, `CortlandPopoverLayout` | 부품 아래에 떠 있는 창. 자리가 없으면 위로 가거나 밀려 들어오고, 키보드·노치를 피함. 바깥 탭·Esc·스크롤이면 닫힘. `groupId`로 다른 탭 영역을 안쪽으로 침 |
-| `CortlandCalendar` | 날짜 하나를 고르거나 기간을 보여 주는 한 달 달력. 달·요일 이름은 주어진 로캘의 `intl`, 주는 `firstDayOfWeek`부터. 날짜마다 테스트 Key `dtc_day_yyyy-MM-dd` |
+| `CortlandCalendar` | 날짜 하나를 고르거나 기간을 보여 주는 한 달 달력. 달·요일 이름은 주어진 로캘의 `intl`, 주는 `firstDayOfWeek`부터. 날짜마다 테스트 Key `dtc_day_yyyy-MM-dd`. intl 날짜 자료는 앱이 불러 둔다(flutter_localizations가 함) |
+| `CortlandDateTimeField`, `CortlandTime`, `CortlandDateTimeStyle` | 날짜·시간·둘 다. PC는 부분을 눌러 화살표·숫자로 고치는 한 칸(아래에 달력), 터치는 달력을 여는 칩과 휠을 여는 칩. 이름·순서는 주어진 로캘의 `intl`, 12·24시간제는 앱이 정함 |
+| `showCortlandDateRangePopover` | 부품 아래 떠서 달력으로 기간을 고르는 창. 위에 두 끝, 고를 수 있는 빠른 기간, 적용하면 그 기간을 돌려줌 |
 | `showCortlandDialog`, `CortlandDialog` | 짧은 질문과 버튼. Esc로 취소 |
 | `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
 | `CortlandTextField`, `CortlandSearchField` | 글자 입력(이름, 도움말, 오류 문구, 여러 줄, 입력 서식 선택), 검색 |

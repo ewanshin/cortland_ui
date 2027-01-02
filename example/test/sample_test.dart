@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:cortland_ui/cortland_ui.dart';
 import 'package:cortland_ui_example/main.dart';
 
@@ -37,7 +38,10 @@ Future<void> shoot(WidgetTester tester, String name) async {
 }
 
 void main() {
-  setUpAll(loadFonts);
+  setUpAll(() async {
+    await loadFonts();
+    await initializeDateFormatting();
+  });
 
   for (final page in SamplePage.values) {
     for (final dark in [false, true]) {

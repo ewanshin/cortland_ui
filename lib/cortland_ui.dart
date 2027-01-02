@@ -13,6 +13,8 @@ export 'src/card.dart';
 export 'src/checkbox.dart';
 export 'src/chip.dart';
 export 'src/combo_box.dart';
+export 'src/date_range_popover.dart';
+export 'src/date_time_field.dart';
 export 'src/dialog.dart';
 export 'src/disclosure_group.dart';
 export 'src/divider.dart';
