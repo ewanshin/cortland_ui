@@ -79,6 +79,8 @@ A widget is disabled when its `onPressed` or `onChanged` is null.
 | `CortlandChip` | A small rounded filter or choice, optionally removable |
 | `CortlandProgressBar`, `CortlandProgressRing` | Known or unknown progress, and a small ring |
 | `CortlandTooltip` | Help text on hover, or on a long press |
+| `CortlandPopover`, `CortlandPopoverLayout` | A panel floating below a widget, above or pushed in when there is no room, clear of the keyboard and the notch; closes on a tap outside, Esc and scrolling. `groupId` shares the inside with other tap regions |
+| `CortlandCalendar` | A month to pick a day from, or to show a range; month and day names from `intl` in the given locale, weeks from `firstDayOfWeek`. Days carry the test keys `dtc_day_yyyy-MM-dd` |
 | `showCortlandDialog`, `CortlandDialog` | A short question with buttons. Esc cancels |
 | `showCortlandSheet`, `CortlandSheet` | A larger panel for settings and forms. Esc closes |
 | `CortlandTextField`, `CortlandSearchField` | Text input with an optional label, help and error text, one or more lines, and input formatters; search |

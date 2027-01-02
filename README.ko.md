@@ -78,6 +78,8 @@ CortlandComboBox<int>(
 | `CortlandChip` | 거르기나 고르기에 쓰는 작고 둥근 버튼. 지우기 표시를 붙일 수 있음 |
 | `CortlandProgressBar`, `CortlandProgressRing` | 진행률을 알 때와 모를 때, 작은 고리 |
 | `CortlandTooltip` | 마우스를 올리거나 길게 누르면 뜨는 도움말 |
+| `CortlandPopover`, `CortlandPopoverLayout` | 부품 아래에 떠 있는 창. 자리가 없으면 위로 가거나 밀려 들어오고, 키보드·노치를 피함. 바깥 탭·Esc·스크롤이면 닫힘. `groupId`로 다른 탭 영역을 안쪽으로 침 |
+| `CortlandCalendar` | 날짜 하나를 고르거나 기간을 보여 주는 한 달 달력. 달·요일 이름은 주어진 로캘의 `intl`, 주는 `firstDayOfWeek`부터. 날짜마다 테스트 Key `dtc_day_yyyy-MM-dd` |
 | `showCortlandDialog`, `CortlandDialog` | 짧은 질문과 버튼. Esc로 취소 |
 | `showCortlandSheet`, `CortlandSheet` | 설정이나 입력을 담는 큰 창. Esc로 닫기 |
 | `CortlandTextField`, `CortlandSearchField` | 글자 입력(이름, 도움말, 오류 문구, 여러 줄, 입력 서식 선택), 검색 |

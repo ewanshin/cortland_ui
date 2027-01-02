@@ -31,6 +31,8 @@ class _CatalogPageState extends State<CatalogPage> {
   final _order = ['Inbox', 'Drafts', 'Sent'];
   String _sort = 'Newest';
   bool? _backup = true;
+  bool _calendarOpen = false;
+  DateTime _day = DateTime(2026, 10, 13);
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
 
@@ -313,6 +315,29 @@ class _CatalogPageState extends State<CatalogPage> {
           SizedBox(width: 220, child: CortlandProgressBar(value: 0.45, semanticLabel: 'Known progress')),
           SizedBox(width: 220, child: CortlandProgressBar(semanticLabel: 'Unknown progress')),
           CortlandProgressRing(value: 0.3, semanticLabel: 'Time left'),
+        ]),
+        _group('Popover and calendar', [
+          CortlandPopover(
+            open: _calendarOpen,
+            onClose: () => setState(() => _calendarOpen = false),
+            popover: Padding(
+              padding: const EdgeInsets.all(8),
+              child: CortlandCalendar(
+                selected: _day,
+                locale: const Locale('en'),
+                previousMonthLabel: 'Previous month',
+                nextMonthLabel: 'Next month',
+                onPick: (day) => setState(() {
+                  _day = day;
+                  _calendarOpen = false;
+                }),
+              ),
+            ),
+            child: CortlandButton(
+              onPressed: () => setState(() => _calendarOpen = !_calendarOpen),
+              child: Text('${_day.year}-${_day.month}-${_day.day}'),
+            ),
+          ),
         ]),
         _group('Tooltip, dialog and sheet', [
           CortlandTooltip(
