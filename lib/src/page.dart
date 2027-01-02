@@ -7,7 +7,8 @@ import 'divider.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A page that fills the window. Keeps its content clear of the notch and the on-screen keyboard.
+/// A page that fills the window. Keeps its content clear of the notch and the on-screen keyboard. A tap on the
+/// status bar scrolls the page's primary scroll view (a list without its own controller) to the top.
 class CortlandPage extends StatelessWidget {
   const CortlandPage({
     super.key,
@@ -39,21 +40,23 @@ class CortlandPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final page = CortlandSurface(
-      child: Padding(
-        padding: MediaQuery.viewInsetsOf(context),
-        child: MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
-          child: SafeArea(
-            // The keyboard covers the area that is kept free otherwise.
-            bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ?topBar,
-                Expanded(child: child),
-              ],
+    final page = _StatusBarTap(
+      child: CortlandSurface(
+        child: Padding(
+          padding: MediaQuery.viewInsetsOf(context),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: SafeArea(
+              // The keyboard covers the area that is kept free otherwise.
+              bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ?topBar,
+                  Expanded(child: child),
+                ],
+              ),
             ),
           ),
         ),
@@ -368,4 +371,68 @@ class _RenderTopBarRow extends RenderBox
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
+}
+
+/// Scrolls the primary scroll view to the top when the system reports a tap on the status bar, as the platform
+/// pages do. Only the page in front reacts: it must be hit at the top left corner, under the status bar.
+class _StatusBarTap extends StatefulWidget {
+  const _StatusBarTap({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_StatusBarTap> createState() => _StatusBarTapState();
+}
+
+class _StatusBarTapState extends State<_StatusBarTap> with WidgetsBindingObserver {
+  final _statusBar = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void deactivate() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.deactivate();
+  }
+
+  @override
+  void handleStatusBarTap() {
+    super.handleStatusBarTap();
+    final controller = PrimaryScrollController.maybeOf(context);
+    if (controller == null || !controller.hasClients || !_inFront()) return;
+    controller.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.linearToEaseOut);
+  }
+
+  bool _inFront() {
+    final target = _statusBar.currentContext?.findRenderObject();
+    if (target == null) return false;
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(result, Offset.zero, View.of(context).viewId);
+    return result.path.any((entry) => entry.target == target);
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      widget.child,
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        height: MediaQuery.paddingOf(context).top,
+        child: MetaData(key: _statusBar, behavior: HitTestBehavior.translucent, child: const SizedBox.expand()),
+      ),
+    ],
+  );
 }

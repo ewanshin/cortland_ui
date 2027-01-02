@@ -1,6 +1,7 @@
 import 'package:cortland_ui/cortland_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -32,6 +33,36 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pump();
     expect(tester.getRect(find.text('Last')).bottom, 500);
+  });
+
+  testWidgets('a tap on the status bar scrolls the list on the page to the top', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 800)
+      ..padding = const FakeViewPadding(top: 50)
+      ..viewPadding = const FakeViewPadding(top: 50);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      CortlandTheme(
+        data: CortlandThemeData.light(metrics: CortlandMetrics.touch),
+        child: CupertinoApp(
+          home: CortlandPage(
+            topBar: const CortlandTopBar(title: Text('Items')),
+            child: ListView(children: [for (var i = 0; i < 100; i++) SizedBox(height: 40, child: Text('Row $i'))]),
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('Row 0'), findsNothing);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.statusBar.name,
+      SystemChannels.statusBar.codec.encodeMethodCall(const MethodCall('handleScrollToTop')),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Row 0'), findsOneWidget);
   });
 
   testWidgets('the title is in the middle, and the actions are at the end', (tester) async {
