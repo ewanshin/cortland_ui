@@ -394,13 +394,13 @@ class _CatalogPageState extends State<CatalogPage> {
               ),
             ),
         ]),
-        _group('Toolbar and tab bar', [
+        _group('Top bar and tab bar', [
           SizedBox(
             width: 420,
-            child: CortlandToolbar(
+            child: CortlandTopBar(
               leading: CortlandBackButton(onPressed: _press, semanticLabel: 'Back', label: 'Mail'),
-              title: const Text('Inbox'),
-              subtitle: const Text('12 unread'),
+              title: const Text('Drafts'),
+              subtitle: const Text('4 drafts'),
               actions: [
                 CortlandMenuButton<String>(
                   semanticLabel: 'Sort',
@@ -411,16 +411,8 @@ class _CatalogPageState extends State<CatalogPage> {
                   onSelected: (sort) => setState(() => _sort = sort),
                   child: const Icon(CupertinoIcons.ellipsis_circle),
                 ),
+                CortlandButton(onPressed: _press, child: const Text('Edit')),
               ],
-            ),
-          ),
-          SizedBox(
-            width: 420,
-            child: CortlandTopBar(
-              leading: CortlandBackButton(onPressed: _press, semanticLabel: 'Back', label: 'Mail'),
-              title: const Text('Drafts'),
-              subtitle: const Text('4 drafts'),
-              actions: [CortlandButton(onPressed: _press, child: const Text('Edit'))],
               bottom: const CortlandTextField(placeholder: 'Search'),
             ),
           ),
@@ -441,13 +433,10 @@ class _CatalogPageState extends State<CatalogPage> {
           const CortlandBadge(label: Text('7')),
           const CortlandActivityIndicator(semanticLabel: 'Loading'),
           CortlandButton(
-            onPressed: () => showCortlandToast(
-              context,
-              message: 'Message deleted',
-              actionLabel: 'Undo',
-              onAction: () => setState(() => _answer = 'Undone'),
-            ),
-            child: const Text('Toast'),
+            onPressed: () =>
+                CortlandMessages.of(context)
+                    .show('Message deleted', actionLabel: 'Undo', onAction: () => setState(() => _answer = 'Undone')),
+            child: const Text('Message'),
           ),
           CortlandButton(
             onPressed: () => showCortlandBottomSheet<void>(

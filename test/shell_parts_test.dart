@@ -76,15 +76,15 @@ void main() {
     });
   });
 
-  group('toolbar', () {
-    testWidgets('shows the title as a header, and the back button goes back', (tester) async {
+  group('back button', () {
+    testWidgets('in the top bar: the title is a header, and the back button goes back', (tester) async {
       final handle = tester.ensureSemantics();
       var back = 0;
       await tester.pumpWidget(
         app(
           Align(
             alignment: Alignment.topCenter,
-            child: CortlandToolbar(
+            child: CortlandTopBar(
               leading: CortlandBackButton(onPressed: () => back++, semanticLabel: 'Back', label: 'Accounts'),
               title: const Text('Wallet'),
               subtitle: const Text('Balance 10'),
@@ -146,234 +146,6 @@ void main() {
     });
   });
 
-  group('toast', () {
-    testWidgets('shows a message that goes away by itself, and a new one replaces it', (tester) async {
-      late BuildContext context;
-      await tester.pumpWidget(
-        app(
-          Builder(
-            builder: (c) {
-              context = c;
-              return const SizedBox.expand();
-            },
-          ),
-        ),
-      );
-      showCortlandToast(context, message: 'Saved');
-      await tester.pump();
-      expect(find.text('Saved'), findsOneWidget);
-      showCortlandToast(context, message: 'Deleted', duration: const Duration(seconds: 2));
-      await tester.pump();
-      expect(find.text('Saved'), findsNothing);
-      expect(find.text('Deleted'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
-      expect(find.text('Deleted'), findsNothing);
-    });
-
-    testWidgets('the action runs once and hides the message; hide works early', (tester) async {
-      late BuildContext context;
-      await tester.pumpWidget(
-        app(
-          Builder(
-            builder: (c) {
-              context = c;
-              return const SizedBox.expand();
-            },
-          ),
-          dark: true,
-        ),
-      );
-      var undone = 0;
-      showCortlandToast(context, message: 'Deleted', actionLabel: 'Undo', onAction: () => undone++);
-      await tester.pump();
-      await tester.tap(find.text('Undo'));
-      await tester.pump();
-      expect(undone, 1);
-      expect(find.text('Deleted'), findsNothing);
-      final hide = showCortlandToast(context, message: 'Again');
-      await tester.pump();
-      hide();
-      await tester.pump();
-      expect(find.text('Again'), findsNothing);
-    });
-
-    testWidgets('the message text carries the given key, so that tests can find it', (tester) async {
-      late BuildContext context;
-      await tester.pumpWidget(
-        app(
-          Builder(
-            builder: (c) {
-              context = c;
-              return const SizedBox.expand();
-            },
-          ),
-        ),
-      );
-      showCortlandToast(context, message: 'Saved', messageKey: const Key('saved_toast'));
-      await tester.pump();
-      expect(tester.widget<Text>(find.byKey(const Key('saved_toast'))).data, 'Saved');
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('without a host, the toast survives the page that asked for it closing', (tester) async {
-      final nav = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(
-        CortlandTheme(
-          data: CortlandThemeData.light(),
-          child: CupertinoApp(
-            navigatorKey: nav,
-            home: const CortlandSurface(child: SizedBox.expand()),
-          ),
-        ),
-      );
-      late BuildContext page;
-      nav.currentState!.push(
-        PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => Builder(
-            builder: (c) {
-              page = c;
-              return const CortlandSurface(child: SizedBox.expand());
-            },
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      showCortlandToast(page, message: 'Saved');
-      await tester.pump();
-      nav.currentState!.pop();
-      await tester.pumpAndSettle(
-        const Duration(milliseconds: 100),
-        EnginePhase.sendSemanticsUpdate,
-        const Duration(seconds: 1),
-      );
-      // The navigator rebuilds its overlay when the next page opens.
-      nav.currentState!.push(PageRouteBuilder<void>(opaque: false, pageBuilder: (_, _, _) => const SizedBox.shrink()));
-      await tester.pumpAndSettle(
-        const Duration(milliseconds: 100),
-        EnginePhase.sendSemanticsUpdate,
-        const Duration(seconds: 1),
-      );
-      expect(tester.takeException(), isNull);
-      expect(find.text('Saved'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('with a host, a toast stays above a page that opens after it', (tester) async {
-      final nav = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(
-        CortlandTheme(
-          data: CortlandThemeData.light(),
-          child: CupertinoApp(
-            navigatorKey: nav,
-            builder: (context, child) => CortlandToastHost(child: child!),
-            home: const CortlandSurface(child: SizedBox.expand()),
-          ),
-        ),
-      );
-      showCortlandToast(nav.currentContext!, message: 'Saved');
-      await tester.pump();
-      nav.currentState!.push(
-        PageRouteBuilder<void>(pageBuilder: (_, _, _) => const CortlandSurface(child: SizedBox.expand())),
-      );
-      await tester.pumpAndSettle(
-        const Duration(milliseconds: 100),
-        EnginePhase.sendSemanticsUpdate,
-        const Duration(seconds: 1),
-      );
-      expect(find.text('Saved'), findsOneWidget);
-      CortlandToastHost.of(nav.currentContext!).hide();
-      await tester.pump();
-      expect(find.text('Saved'), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    Widget hostApp(GlobalKey<NavigatorState> nav, Widget home, {bool dark = false}) => CortlandTheme(
-      data: dark
-          ? CortlandThemeData.dark(metrics: CortlandMetrics.touch)
-          : CortlandThemeData.light(metrics: CortlandMetrics.touch),
-      child: MediaQuery(
-        data: const MediaQueryData(size: Size(390, 844), padding: EdgeInsets.only(bottom: 34)),
-        child: CupertinoApp(
-          navigatorKey: nav,
-          builder: (context, child) => CortlandToastHost(child: child!),
-          home: CortlandSurface(child: home),
-        ),
-      ),
-    );
-
-    Rect toastRect(WidgetTester tester) =>
-        tester.getRect(find.ancestor(of: find.text('Saved'), matching: find.byType(Container)).first);
-
-    testWidgets('with a host, a toast sits above a tab bar', (tester) async {
-      final nav = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(
-        hostApp(
-          nav,
-          Column(
-            children: [
-              const Expanded(child: SizedBox.expand()),
-              CortlandTabBar(key: const Key('tabs'), items: _tabs, selected: 0, onSelected: (_) {}),
-            ],
-          ),
-        ),
-      );
-      showCortlandToast(nav.currentContext!, message: 'Saved');
-      await tester.pump();
-      expect(toastRect(tester).bottom, lessThanOrEqualTo(tester.getRect(find.byKey(const Key('tabs'))).top));
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('with a host, a toast sits above an open bottom sheet', (tester) async {
-      final nav = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(hostApp(nav, const SizedBox.expand()));
-      unawaited(
-        showCortlandBottomSheet<void>(
-          context: nav.currentContext!,
-          builder: (_) => const SizedBox(key: Key('sheet_body'), height: 200),
-        ),
-      );
-      await tester.pumpAndSettle();
-      showCortlandToast(nav.currentContext!, message: 'Saved');
-      await tester.pump();
-      final sheetTop = tester.getRect(find.byKey(const Key('sheet_body'))).top;
-      expect(toastRect(tester).bottom, lessThanOrEqualTo(sheetTop));
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('the action is readable on the toast in both modes', (tester) async {
-      for (final dark in [false, true]) {
-        final nav = GlobalKey<NavigatorState>();
-        await tester.pumpWidget(hostApp(nav, const SizedBox.expand(), dark: dark));
-        showCortlandToast(nav.currentContext!, message: 'Saved', actionLabel: 'Edit', onAction: () {});
-        await tester.pump();
-        final box = tester.widget<Container>(
-          find.ancestor(of: find.text('Saved'), matching: find.byType(Container)).first,
-        );
-        final background = (box.decoration! as BoxDecoration).color!;
-        final label = tester.widget<Text>(find.text('Edit')).style!.color!;
-        expect(_contrast(label, background), greaterThanOrEqualTo(4.5), reason: dark ? 'dark' : 'light');
-        await tester.pumpWidget(const SizedBox());
-      }
-    });
-
-    testWidgets('leaves no timer when the window goes away', (tester) async {
-      late BuildContext context;
-      await tester.pumpWidget(
-        app(
-          Builder(
-            builder: (c) {
-              context = c;
-              return const SizedBox.expand();
-            },
-          ),
-        ),
-      );
-      showCortlandToast(context, message: 'Saved');
-      await tester.pump();
-      await tester.pumpWidget(const SizedBox());
-    });
-  });
-
   group('messages', () {
     Widget messagesApp(GlobalKey<NavigatorState> nav, Widget home, {bool dark = false}) => CortlandTheme(
       data: dark
@@ -403,6 +175,14 @@ void main() {
       await tester.pump();
       expect(tester.widget<Text>(find.byKey(const Key('m'))).data, 'Saved');
       await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('leaves no timer when the window goes away', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(messagesApp(nav, const SizedBox.expand()));
+      CortlandMessages.of(nav.currentContext!).show('Saved');
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('a message shown after its page closed stays above the next page', (tester) async {
