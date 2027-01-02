@@ -753,6 +753,31 @@ void fieldTests() {
       expect(find.byKey(const Key('dtc_today')), findsOneWidget);
     });
 
+    testWidgets('the box scales down rather than overflow a narrow space, inline calendar too', (t) async {
+      await size(t, 800, 900);
+      for (final inline in [false, true]) {
+        await t.pumpWidget(
+          app(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 120,
+                child: CortlandDateTimeField(
+                  date: DateTime(2026, 11, 13),
+                  time: const CortlandTime(1, 15),
+                  locale: const Locale('en'),
+                  inlineCalendar: inline,
+                  onDate: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(t.takeException(), isNull);
+        expect(t.getSize(find.byKey(const Key('dtc_seg_day'))).width, lessThan(40));
+      }
+    });
+
     testWidgets('draws in dark mode', (t) async {
       await size(t, 800, 900);
       await t.pumpWidget(app(const FieldHost(date: null, time: CortlandTime(9, 0)), dark: true));

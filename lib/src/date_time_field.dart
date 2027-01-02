@@ -659,7 +659,9 @@ class _DesktopFieldState extends State<_DesktopField> {
       ),
     );
 
-    if (!_canCalendar) return box;
+    // The box is as wide as its text, and scales down where there is less room, such as with large text.
+    final fitted = FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: box);
+    if (!_canCalendar) return fitted;
     return CortlandPopover(
       open: _open,
       onClose: _close,
@@ -668,7 +670,7 @@ class _DesktopFieldState extends State<_DesktopField> {
       popover: ExcludeFocusTraversal(
         child: _f._calendarPanel(_pickDay, onQuickDate: _setDate, onQuickTime: time == null ? null : _setTime),
       ),
-      child: box,
+      child: fitted,
     );
   }
 }
