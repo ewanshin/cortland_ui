@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'button.dart';
 import 'calendar.dart';
 import 'date_locale.dart';
+import 'glyphs.dart';
 import 'divider.dart';
 import 'popover.dart';
 import 'theme.dart';
@@ -612,12 +613,12 @@ class _DesktopFieldState extends State<_DesktopField> {
       return enabled ? row : Opacity(opacity: 0.5, child: row);
     }
 
-    Widget stepButton(Key key, IconData icon, int delta) => Expanded(
+    Widget stepButton(Key key, Glyph glyph, int delta) => Expanded(
       child: GestureDetector(
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: () => _step(delta),
-        child: Icon(icon, size: 14, color: theme.secondaryText),
+        child: Center(child: GlyphIcon(glyph, color: theme.secondaryText, size: 9)),
       ),
     );
 
@@ -649,8 +650,8 @@ class _DesktopFieldState extends State<_DesktopField> {
                 width: 28,
                 child: Column(
                   children: [
-                    stepButton(const Key('dtc_step_up'), CupertinoIcons.chevron_up, 1),
-                    stepButton(const Key('dtc_step_down'), CupertinoIcons.chevron_down, -1),
+                    stepButton(const Key('dtc_step_up'), Glyph.up, 1),
+                    stepButton(const Key('dtc_step_down'), Glyph.down, -1),
                   ],
                 ),
               ),

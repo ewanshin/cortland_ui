@@ -1,9 +1,9 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import 'button.dart';
 import 'date_locale.dart';
+import 'glyphs.dart';
 import 'icon_button.dart';
 import 'theme.dart';
 
@@ -140,7 +140,7 @@ class _CortlandCalendarState extends State<CortlandCalendar> {
           children: [
             CortlandIconButton(
               key: const Key('dtc_cal_prev'),
-              icon: const Icon(CupertinoIcons.chevron_left),
+              icon: const ThemedGlyph(Glyph.left),
               tooltip: widget.previousMonthLabel ?? '',
               onPressed: () => _go(DateTime(_month.year, _month.month - 1)),
             ),
@@ -153,7 +153,7 @@ class _CortlandCalendarState extends State<CortlandCalendar> {
             ),
             CortlandIconButton(
               key: const Key('dtc_cal_next'),
-              icon: const Icon(CupertinoIcons.chevron_right),
+              icon: const ThemedGlyph(Glyph.right),
               tooltip: widget.nextMonthLabel ?? '',
               onPressed: () => _go(DateTime(_month.year, _month.month + 1)),
             ),

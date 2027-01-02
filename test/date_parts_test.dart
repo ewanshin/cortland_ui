@@ -514,6 +514,13 @@ DateTime today() {
 }
 
 void fieldTests() {
+  testWidgets('the month arrows and the stepper draw without an icon font', (t) async {
+    await pumpField(t);
+    await tapSegment(t, 'day');
+    expect(find.byKey(const Key('dtc_calendar')), findsOneWidget);
+    expect(find.byType(Icon), findsNothing);
+  });
+
   group('date and time field, desktop', () {
     testWidgets('a tapped part is selected; up adds a day', (t) async {
       final host = await pumpField(t);
